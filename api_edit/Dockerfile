@@ -1,9 +1,10 @@
-FROM astral/uv:0.13.6-alpine AS base
+FROM astral/uv:0.13.12-alpine AS base
 
     RUN apk add git
 
     # https://docs.astral.sh/ruff/configuration/#full-command-line-interface
     # https://mypy.readthedocs.io/en/stable/config_file.html#confval-cache_dir
+    ENV HOME=/home/nonroot
     ENV RUFF_CACHE_DIR=~/.cache/ruff_cache
     ENV MYPY_CACHE_DIR=~/.cache/mypy_cache
     ENV UV_PROJECT_ENVIRONMENT=~/.cache/.uv.venv
