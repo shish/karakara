@@ -1,4 +1,4 @@
-FROM python:3.14-alpine AS base
+FROM python:3.15-alpine AS base
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
 RUN pip install --no-cache-dir --group dev .
