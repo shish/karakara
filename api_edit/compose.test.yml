@@ -4,7 +4,6 @@ services:
       context: ./
       target: production
     environment:
-      PATH_SOURCE: /media/source
       GIT_COMMIT_ON_WRITE: True
     volumes:
       - test_media_source:/media/source:rw
@@ -14,9 +13,7 @@ services:
       context: ./
       target: test
     environment:
-      PATH_SOURCE: /media/source
       EDIT_ENDPOINT: http://edit:8000
-    entrypoint: ["uv", "run", "pytest", "tests", "tests_integration"]
     volumes:
       - test_media_source:/media/source:rw
     depends_on:

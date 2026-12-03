@@ -1,32 +1,36 @@
-FROM astral/uv:0.13.12-alpine AS base
+FROM python:3.15-alpine AS base
+    COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /bin/
+    ENV TZ=Etc/UTC
+    RUN apk add --no-cache git
 
-    RUN apk add git
-
-    # https://docs.astral.sh/ruff/configuration/#full-command-line-interface
-    # https://mypy.readthedocs.io/en/stable/config_file.html#confval-cache_dir
-    ENV HOME=/home/nonroot
-    ENV RUFF_CACHE_DIR=~/.cache/ruff_cache
-    ENV MYPY_CACHE_DIR=~/.cache/mypy_cache
-    ENV UV_PROJECT_ENVIRONMENT=~/.cache/.uv.venv
-    ENV UV_NO_SYNC=True
-    ENV LITESTAR_PORT=8000
-    ENV LITESTAR_HOST=0.0.0.0
-
-    WORKDIR /app/
-    ENV PATH_SOURCE=/media/source
-    EXPOSE 8000
-
-FROM base AS dependencies
+FROM base AS code
+    ENV UV_PROJECT_ENVIRONMENT=/venv \
+        UV_COMPILE_BYTECODE=True \
+        UV_PYTHON_DOWNLOADS=never \
+        UV_LOCKED=True \
+        UV_NO_SYNC=True
+    WORKDIR /app
     COPY pyproject.toml uv.lock ./
-    RUN UV_NO_SYNC=False uv sync --no-dev
-FROM dependencies AS test_dependencies
-    RUN UV_NO_SYNC=False uv sync
+    RUN uv sync --no-dev
+    COPY . /app
 
-FROM dependencies AS code
-    COPY . .
+    ENV PATH_SOURCE=/media/source
+    ENV HOME=/home/user
+    RUN mkdir /home/user && chmod 777 /home/user
+    RUN git config --global user.email api_edit@karakara.uk
+    RUN git config --global user.name api_edit
+    RUN git config --global --add safe.directory /media/source
 
-FROM test_dependencies AS test
-    COPY --from=code /app .
-    CMD [ "/app/entrypoint.sh" ]
+FROM code AS test
+    ENV RUFF_CACHE_DIR=~/.cache/ruff_cache \
+        MYPY_CACHE_DIR=~/.cache/mypy_cache
+    RUN uv sync
+    RUN uv run pytest tests
+    RUN uv run mypy .
+    CMD ["uv", "run", "pytest", "tests_integration"]
+
 FROM code AS production
-    CMD [ "/app/entrypoint.sh" ]
+    EXPOSE 8000
+    ENV LITESTAR_PORT=8000 \
+        LITESTAR_HOST=0.0.0.0
+    CMD [ "uv", "run", "litestar", "run" ]
