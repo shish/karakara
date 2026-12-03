@@ -2,7 +2,7 @@ FROM python:3.15-alpine AS base
 WORKDIR /app
 RUN apk add --no-cache bash
 COPY pyproject.toml uv.lock ./
-RUN pip install -e '.[analytics]'
+RUN pip install -e .
 COPY ./api_queue ./api_queue
 COPY ./*.py ./
 

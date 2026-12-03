@@ -28,12 +28,6 @@ dev = [
 	"types-dateparser",
 ]
 
-[project.optional-dependencies]
-analytics = [
-    "ua_parser",
-	"tqdm",
-]
-
 [tool.mypy]
 [[tool.mypy.overrides]]
 module = "mypy-sanic_ext.*"

@@ -8,6 +8,7 @@ dependencies = [
     "ipykernel",
     "requests",
     "tqdm",
+    "ua_parser",
 ]
 
 [dependency-groups]
