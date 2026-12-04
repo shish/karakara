@@ -2,9 +2,13 @@ name: ApiEdit
 
 on:
   push:
-    paths:
+    branches:
+      - master
+    paths: &paths
       - "api_edit/**"
       - ".github/workflows/api_edit.yml"
+  pull_request:
+    paths: *paths
 
 jobs:
   publish:
