@@ -1,236 +1,21 @@
 import gzip
 import logging
-from abc import abstractmethod
-from base64 import b64encode
 from collections.abc import Generator, Iterable, Mapping
 from datetime import datetime
 from functools import cached_property
-
-# Hash -------------------------------------------------------------------------
-# from zlib import adler32
-from hashlib import sha256
 from io import BytesIO
-from os import stat_result
 from pathlib import Path
 from time import sleep
 from typing import NamedTuple, Self, TypedDict, cast, override
-
 import dateparser
-import inotify.constants
-from inotify.adapters import InotifyTree
-
-log = logging.getLogger()
-
-
-def hash_bytes(data: bytes) -> bytes:
-    # return adler32(data).to_bytes(4)
-    return sha256(data).digest()
-
-
-# Abstract ---------------------------------------------------------------------
-
-
-class AbstractFile:
-    block_size: int = pow(2, 13)  # first and last 8k of the file
-
-    @property
-    @abstractmethod
-    def absolute(self) -> str: ...
-
-    @property
-    @abstractmethod
-    def relative(self) -> str: ...
-
-    @property
-    @abstractmethod
-    def stem(self) -> str: ...
-
-    @property
-    @abstractmethod
-    def suffix(self) -> str: ...
-
-    @property
-    @abstractmethod
-    def size(self) -> int: ...
-
-    @property
-    @abstractmethod
-    def mtime(self) -> datetime: ...
-
-    @property
-    @abstractmethod
-    def text(self) -> str: ...
-
-    @cached_property
-    @abstractmethod
-    def head_tail(self) -> bytes:
-        """
-        Get the head self.block_size and tail self.block_size
-        if less then self.block_size total, just return the whole head
-        """
-        ...
-
-    @cached_property
-    def hash(self) -> str:
-        hash = hash_bytes(self.head_tail + self.size.to_bytes(4))
-        return re.sub("[+/=]", "_", b64encode(hash).decode("utf8"))
-
-
-class AbstractFolder:
-    @classmethod
-    def from_str(cls, s: str) -> AbstractFolder:
-        try:
-            return HttpFolder.from_str(s)
-        except Exception:
-            pass
-        try:
-            return LocalFolder.from_str(s)
-        except Exception:
-            pass
-        raise ValueError(f"unable to identify folder type from {s}")
-
-    @property
-    @abstractmethod
-    def files(self) -> Generator[AbstractFile]: ...
-
-    @abstractmethod
-    def watch(self, timeout: int | None) -> Generator[None, None, None]: ...
-
-
-class AbstractFileException(Exception):
-    pass
-
-
-# Path/Local -------------------------------------------------------------------
-
-
-class LocalFile(AbstractFile):
-    def __init__(self, path: Path, root: Path):
-        if not path.is_file():
-            raise FileNotFoundError(path)
-        self.path = path
-        self.root = root or path.parent
-
-    @property
-    @override
-    def absolute(self) -> str:
-        return self.path.as_posix()
-
-    @property
-    @override
-    def relative(self) -> str:
-        return str(self.path.relative_to(self.root))
-
-    @property
-    @override
-    def stem(self) -> str:
-        return self.path.stem
-
-    @property
-    @override
-    def suffix(self) -> str:
-        return self.path.suffix
-
-    @cached_property
-    def stat(self) -> stat_result:
-        return self.path.stat()
-
-    @property
-    @override
-    def size(self) -> int:
-        return self.stat.st_size
-
-    @property
-    @override
-    def mtime(self) -> datetime:
-        return datetime.fromtimestamp(self.stat.st_mtime)
-
-    @cached_property
-    @override
-    def text(self) -> str:
-        return self.path.read_text()
-
-    @cached_property
-    @override
-    def head_tail(self) -> bytes:
-        """
-        >>> import tempfile
-        >>> temp_dir = tempfile.TemporaryDirectory()
-        >>> temp_path = Path(temp_dir.name)
-        >>> file_path = temp_path.joinpath('test.bin')
-        >>> file_path.write_bytes(b'A'*pow(2,16) + b'B'*pow(2,16))
-        131072
-        >>> file = LocalFile(path=file_path, root=temp_path)
-        >>> file.hash
-        'YNLr5Drsn7b9WgMy8JyL09fsUTSO12KFQen5gmyvurE_'
-        >>> file.size
-        131072
-        >>> temp_dir.cleanup()
-        """
-        with self.path.open("rb") as f:
-            if self.size < self.block_size * 2:
-                return f.read()
-            bytes_io = BytesIO()
-            bytes_io.write(f.read(self.block_size))
-            f.seek(self.size - self.block_size)
-            bytes_io.write(f.read(self.block_size))
-            return bytes_io.getvalue()
-
-
-class LocalFolder(AbstractFolder):
-    def __init__(self, root: Path):
-        if not root.is_dir():
-            raise NotADirectoryError(root)
-        self.root = root
-
-    @override
-    @classmethod
-    def from_str(cls, s: str) -> Self:
-        if (path := Path(s)).is_dir():
-            return cls(path)
-        raise ValueError(f"not a local folder: {s}")
-
-    @property
-    @override
-    def files(self) -> Generator[AbstractFile]:
-        for path in self.root.glob("**/*"):
-            # path.stat  # ? Investigate - this was part of `Source()` is this needed?
-            if path.is_file():
-                yield LocalFile(path, root=self.root)
-
-    @override
-    def watch(self, timeout: int | None) -> Generator[None, None, None]:
-        # run once immediately
-        yield
-
-        # if no loop interval is set, just run once
-        if timeout is None or timeout <= 0:
-            return
-
-        # if loop interval is set, watch for changes with a timeout
-        watcher = InotifyTree(
-            str(self.root),
-            mask=inotify.constants.IN_CLOSE_WRITE | inotify.constants.IN_MOVED_TO,
-        )
-
-        while True:
-            for event in watcher.event_gen(yield_nones=False, timeout_s=timeout):
-                _, action, dir, file = event
-                log.info(f"File event detected: {'|'.join(action)} {dir}/{file}")
-                break
-            else:
-                log.debug("Timeout reached, re-scanning...")
-            yield
-
-
-# Remote/HTTP/Url --------------------------------------------------------------
-
 import json
 import re
 import urllib.request  # TODO: use http2 client. (http1 involves LOTS of https handshaking)
 from urllib.parse import unquote, urlparse
 
-# from http.client import HTTPResponse, HTTPMessage
+from .abstract import AbstractFile, AbstractFolder, AbstractFileException
+
+log = logging.getLogger()
 
 
 class HTTPResponse(NamedTuple):
@@ -341,7 +126,7 @@ class HttpFile(AbstractFile):
         ... )
 
         >>> from unittest.mock import patch
-        >>> with patch('pm3.lib.file_abstraction._http') as mock_http:
+        >>> with patch('pm3.lib.file_abstraction.http._http') as mock_http:
         ...     mock_http.return_value = response
         ...     file = HttpFile(url='fake_root/fake_url', url_root='fake_root')
         ...     hash = file.hash
@@ -446,7 +231,7 @@ class HttpFolder(AbstractFolder):
         ...     return HTTPResponse(body=body.encode('utf8'), headers={'accept-ranges': 'bytes', 'content-type': content_type}, status=200)
 
         >>> def HttpFolder_files(response):
-        ...     with patch('pm3.lib.file_abstraction._http') as mock_http:
+        ...     with patch('pm3.lib.file_abstraction.http._http') as mock_http:
         ...         mock_http.return_value = response
         ...         return tuple(HttpFolder('http://fake_url/').files)
 
@@ -519,23 +304,3 @@ class HttpFolder(AbstractFolder):
         while True:
             sleep(timeout)
             yield
-
-
-# Example ----------------------------------------------------------------------
-
-
-def _examples() -> None:
-    aa = HttpFile(
-        "https://calaldees.dreamhosters.com/karakara_media/Captain%20America%20(1966).mp4",
-        url_root="https://calaldees.dreamhosters.com/karakara_media/",
-    )
-    bb = LocalFile(Path("../media/source/Captain America (1966).mp4"), Path("../media/source/"))
-    cc = HttpFile(
-        "https://calaldees.dreamhosters.com/karakara_media/Captain%20America%20(1966).srt",
-        url_root="https://calaldees.dreamhosters.com/karakara_media/",
-    )
-    # cc.head_tail
-    # aa.head_tail
-    # assert aa.hash == bb.hash
-    ff = HttpFolder("https://calaldees.dreamhosters.com/karakara_media/")
-    # ff = HttpFolder('http://host.docker.internal/')

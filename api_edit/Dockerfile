@@ -26,7 +26,6 @@ FROM code AS test
         MYPY_CACHE_DIR=~/.cache/mypy_cache
     RUN uv sync
     RUN uv run pytest tests
-    RUN uv run mypy .
     CMD ["uv", "run", "pytest", "tests_integration"]
 
 FROM code AS production

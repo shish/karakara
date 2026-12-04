@@ -49,36 +49,23 @@ tracks = [
                 sources=[
                     # A Source is file in the input directory
                     Source(type=VIDEO, path="Anime/My Video.mp4")
-                ]
+                ],
             ),
-            Target(
-                type=SUBTITLE,
-                sources=[
-                    Source(type=SUBTITLE, path="Anime/My Video.srt")
-                ]
-            ),
-            Target(
-                type=IMAGE_WEBP,
-                sources=[
-                    Source(type=VIDEO, path="Anime/My Video.mp4")
-                ]
-            ),
-        ]
+            Target(type=SUBTITLE, sources=[Source(type=SUBTITLE, path="Anime/My Video.srt")]),
+            Target(type=IMAGE_WEBP, sources=[Source(type=VIDEO, path="Anime/My Video.mp4")]),
+        ],
     ),
     Track(
         id="Novid",
         targets=[
             Target(
                 type=VIDEO_AV1,
-                sources=[
-                    Source(type=AUDIO, path="JPop/Novid.ogg"),
-                    Source(type=IMAGE, path="JPop/Novid.jpg")
-                ]
+                sources=[Source(type=AUDIO, path="JPop/Novid.ogg"), Source(type=IMAGE, path="JPop/Novid.jpg")],
             ),
-            ...
-        ]
+            ...,
+        ],
     ),
-    ...
+    ...,
 ]
 ```
 

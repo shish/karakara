@@ -1,36 +1,38 @@
-import enum
 import contextlib
+import enum
+import typing as t
 import uuid
+from collections.abc import AsyncGenerator
 from datetime import datetime, timedelta
+from functools import wraps
 from pathlib import Path
 from textwrap import dedent
-from collections.abc import AsyncGenerator
 
+import aiofiles
 import aiomqtt
 import pydantic
 import sanic
+import sanic.blueprints
+import sanic.exceptions
+import sanic.handlers
+import sanic.response
 import ujson as json
 from sanic.log import logger as log
 from sanic_ext import openapi, validate
-from functools import wraps
-import sanic.blueprints
-import sanic.handlers
-import sanic.response
-import sanic.exceptions
 
+from .api_types import App, Request
+from .background_tasks import background_tracks_update_event
+from .login_manager import LoginManager, User
+from .queue_manager import QueueManager
 from .queue_model import QueueItem
 from .queue_updated_actions import QueueValidationError, queue_updated_actions
-from .track_manager import TrackManager
-from .queue_manager import QueueManager
 from .settings_manager import QueueSettings, SettingsManager
-from .login_manager import LoginManager, User
-from .background_tasks import background_tracks_update_event
-from .api_types import App, Request
+from .track_manager import TrackManager
 
 # The test client from sanic_testing considers itself to be insecure, so
 # secure cookies are invisible... so let's be secure by default, but
 # set this to false in unit tests?
-SECURE_COOKIES = True
+SECURE_COOKIES: bool = True
 
 app = App("karakara_queue")
 app.config.update(
@@ -42,7 +44,7 @@ app.config.update(
             "PATH_QUEUE": "_data",
             "BACKGROUND_TASK_TRACK_UPDATE_ENABLED": True,
         }.items()
-        if k not in app.config.keys()
+        if k not in app.config
     }
 )
 app.ext.openapi.describe(
@@ -153,6 +155,7 @@ async def push_settings_to_mqtt(app: App, room_name: str) -> AsyncGenerator[None
 misc_blueprint = sanic.blueprints.Blueprint("misc", url_prefix="/api/misc")
 app.blueprint(misc_blueprint)
 
+
 @misc_blueprint.get("/time.json")
 @openapi.definition(
     response=openapi.definitions.Response({"application/json": float}),
@@ -161,16 +164,16 @@ async def time(request: Request):
     return sanic.response.json(datetime.now().timestamp())
 
 
-async def write_analytics_log(request: Request, data: dict) -> bool:
+async def write_analytics_log(request: Request, data: dict[str, t.Any]) -> bool:
     try:
-        with open("/logs/analytics.json", "a", encoding="utf8") as f:
+        async with aiofiles.open("/logs/analytics.json", "a", encoding="utf8") as f:
             data["remote_addr"] = request.remote_addr
             data["time"] = datetime.now().isoformat()
             data["user_agent"] = request.headers.get("user-agent")
             data["session"] = request.ctx.session_id
-            f.write(json.dumps(data) + "\n")
+            await f.write(json.dumps(data) + "\n")
             return True
-    except Exception:
+    except Exception:  # noqa: BLE001
         log.exception("failed to write analytics")
     return False
 
@@ -210,8 +213,10 @@ def log_user_action(fields: list[str] | None = None):
                 data["ok"] = False
                 data["err"] = str(ex)
                 await write_analytics_log(request, data)
-                raise ex
+                raise
+
         return wrapper
+
     return decorator
 
 
@@ -398,29 +403,29 @@ async def add_queue_item(request: Request, room_name: str, body: QueueItemAdd):
     if body.performer_name.strip() == "":
         raise sanic.exceptions.InvalidUsage(message="Performer name cannot be empty")
     # Queue update
-    async with push_queue_to_mqtt(request.app, room_name):
-        async with request.app.ctx.queue_manager.async_queue_modify_context(room_name) as queue:
-            queue_item = QueueItem(
-                track_id=body.track_id,
-                track_duration=track_durations[body.track_id],
-                session_id=request.ctx.session_id,
-                performer_name=body.performer_name,
-                video_variant=body.video_variant,
-                subtitle_variant=body.subtitle_variant,
-            )
-            queue.add(queue_item)
-
-            if not user.is_admin:
-                try:
-                    queue_updated_actions(queue)
-                except QueueValidationError as ex:
-                    log.info(f"add failed {ex=}")
-                    # NOTE: the client has special behavior for the specific
-                    # hard-coded string "queue validation failed". In the long
-                    # term we should add a more structured error format, but
-                    # for now, we require this exact string.
-                    raise sanic.exceptions.InvalidUsage(message="queue validation failed", context={"exc": str(ex)})
-                    # TODO: validation error properly!
+    async with (
+        push_queue_to_mqtt(request.app, room_name),
+        request.app.ctx.queue_manager.async_queue_modify_context(room_name) as queue,
+    ):
+        queue_item = QueueItem(
+            track_id=body.track_id,
+            track_duration=track_durations[body.track_id],
+            session_id=request.ctx.session_id,
+            performer_name=body.performer_name,
+            video_variant=body.video_variant,
+            subtitle_variant=body.subtitle_variant,
+        )
+        queue.add(queue_item)
+        if not user.is_admin:
+            try:
+                queue_updated_actions(queue)
+            except QueueValidationError as ex:
+                log.info(f"add failed {ex=}")
+                # NOTE: the client has special behavior for the specific
+                # hard-coded string "queue validation failed". In the long
+                # term we should add a more structured error format, but
+                # for now, we require this exact string.
+                raise sanic.exceptions.InvalidUsage(message="queue validation failed", context={"exc": str(ex)})
             return sanic.response.json(queue_item.model_dump(mode="json"))
 
 
@@ -432,15 +437,17 @@ async def add_queue_item(request: Request, room_name: str, body: QueueItemAdd):
 async def delete_queue_item(request: Request, room_name: str, queue_item_id_str: str):
     user = request.app.ctx.login_manager.load(room_name, request.ctx.session_id)
     queue_item_id = int(queue_item_id_str)
-    async with push_queue_to_mqtt(request.app, room_name):
-        async with request.app.ctx.queue_manager.async_queue_modify_context(room_name) as queue:
-            _, queue_item = queue.get(queue_item_id)
-            if not queue_item:
-                raise sanic.exceptions.NotFound()
-            if queue_item.session_id != request.ctx.session_id and not user.is_admin:
-                raise sanic.exceptions.Forbidden(message="queue_item.session_id does not match session_id")
-            queue.delete(queue_item_id)
-            return sanic.response.json(queue_item.model_dump(mode="json"))
+    async with (
+        push_queue_to_mqtt(request.app, room_name),
+        request.app.ctx.queue_manager.async_queue_modify_context(room_name) as queue,
+    ):
+        _, queue_item = queue.get(queue_item_id)
+        if not queue_item:
+            raise sanic.exceptions.NotFound()
+        if queue_item.session_id != request.ctx.session_id and not user.is_admin:
+            raise sanic.exceptions.Forbidden(message="queue_item.session_id does not match session_id")
+        queue.delete(queue_item_id)
+        return sanic.response.json(queue_item.model_dump(mode="json"))
 
 
 class QueueItemMove(pydantic.BaseModel):
@@ -459,10 +466,12 @@ async def move_queue_item(request: Request, room_name: str, body: QueueItemMove)
     user = request.app.ctx.login_manager.load(room_name, request.ctx.session_id)
     if not user.is_admin:
         raise sanic.exceptions.Forbidden(message="queue updates are for admin only")
-    async with push_queue_to_mqtt(request.app, room_name):
-        async with request.app.ctx.queue_manager.async_queue_modify_context(room_name) as queue:
-            queue.move(body.source, body.target)
-            return sanic.response.json({}, status=201)
+    async with (
+        push_queue_to_mqtt(request.app, room_name),
+        request.app.ctx.queue_manager.async_queue_modify_context(room_name) as queue,
+    ):
+        queue.move(body.source, body.target)
+        return sanic.response.json({}, status=201)
 
 
 # Queue / Commands ------------------------------------------------------------
@@ -485,7 +494,7 @@ class CommandReturn:
 @openapi.definition(
     description=dedent(
         f"""
-        Valid commands {', '.join(map(str, Commands))}
+        Valid commands {", ".join(map(str, Commands))}
     """
     ),
     response=[
@@ -501,10 +510,12 @@ async def queue_command(request: Request, room_name: str, command: str):
         raise sanic.exceptions.Forbidden(message="commands are for admin only")
     if command not in Commands:
         raise sanic.exceptions.NotFound(message="invalid command")
-    async with push_queue_to_mqtt(request.app, room_name):
-        async with request.app.ctx.queue_manager.async_queue_modify_context(room_name) as queue:
-            getattr(queue, command)()
-            return sanic.response.json({"is_playing": bool(queue.is_playing)})
+    async with (
+        push_queue_to_mqtt(request.app, room_name),
+        request.app.ctx.queue_manager.async_queue_modify_context(room_name) as queue,
+    ):
+        getattr(queue, command)()
+        return sanic.response.json({"is_playing": bool(queue.is_playing)})
 
 
 # Background Tasks -------------------------------------------------------------

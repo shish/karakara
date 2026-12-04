@@ -24,27 +24,20 @@ pm3-encoder = "pm3.lib.encoders:main"
 
 [dependency-groups]
 dev = [
-	"mypy",
-	"pytest",
-	"ruff",
+    "ty",
+    "ruff",
+    "pytest",
+    "pytest-ty",
+    "pytest-ruff",
 	"types-tqdm",
 	"types-dateparser",
 	"types-requests",
 	"datamodel-code-generator",
 ]
 
-[tool.mypy]
-[[tool.mypy.overrides]]
-module = "brotli.*"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
-module = "inotify.*"
-ignore_missing_imports = true
-
 [tool.pytest]
 strict = true
-addopts = ["--doctest-modules"]
+addopts = ["--doctest-modules", "--ty", "--ruff", "--ruff-format"]
 filterwarnings = [
 	"ignore:Parsing dates involving a day of month without a year specified is ambiguious",
 ]

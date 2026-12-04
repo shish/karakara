@@ -1,4 +1,3 @@
-from enum import unique
 import json
 import logging
 import os
@@ -38,11 +37,10 @@ app.include_router(create_tus_router(files_dir=TEMP_DIR.as_posix(), prefix="api/
 class PrefixLocationMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
         response: Response = await call_next(request)
-        if BASE_PATH:
-            if "location" in response.headers:
-                loc = response.headers["location"]
-                loc = loc.replace("http://", "https://")
-                response.headers["location"] = loc
+        if BASE_PATH and "location" in response.headers:
+            loc = response.headers["location"]
+            loc = loc.replace("http://", "https://")
+            response.headers["location"] = loc
         return response
 
 

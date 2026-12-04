@@ -20,7 +20,6 @@ FROM base AS code
 FROM code AS test
     RUN uv sync
     RUN uv run pytest
-    RUN uv run mypy .
 
 FROM code AS production
     VOLUME /logs

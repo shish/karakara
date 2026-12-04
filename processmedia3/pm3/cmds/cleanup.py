@@ -21,6 +21,7 @@ def cleanup(processed_dir: Path, tracks: Sequence[Track], delete: bool, threads:
             expected.add(target.path)
 
     to_clean_count = 0
+
     def _cleanup(path: Path) -> None:
         nonlocal to_clean_count
         if path.is_file() and path not in expected:

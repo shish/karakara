@@ -6,31 +6,25 @@ version = "0.0.0"
 #   `uv lock --upgrade` or `uv lock --upgrade-package <package>`
 requires-python = ">= 3.15"
 dependencies = [
-  "litestar[standard]",
-  "annotated-types",
+    "litestar[standard]",
+    "annotated-types",
 ]
 
 [dependency-groups]
 dev = [
-  "mypy",
-  "ruff",
-  "pytest",
-  "pytest-mypy",
-  "pytest-ruff",
-  "pytest-asyncio",
+    "ty",
+    "ruff",
+    "pytest",
+    "pytest-ty",
+    "pytest-ruff",
+    "pytest-asyncio",
 ]
-
-[tool.mypy]
-exclude= [".venv"]
-
-[[tool.mypy.overrides]]
-module = "pytest"
 
 [tool.ruff]
 exclude = [".venv"]
 
 [tool.pytest]
-addopts = ["--doctest-modules", "--mypy", "--ruff", "--ruff-format"]
+addopts = ["--doctest-modules", "--ty", "--ruff", "--ruff-format"]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 pythonpath = ["."]

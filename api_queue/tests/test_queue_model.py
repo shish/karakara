@@ -1,9 +1,8 @@
-import pytest
-
 import datetime
 
-from api_queue.queue_model import Queue, QueueItem
+import pytest
 
+from api_queue.queue_model import Queue, QueueItem
 from api_queue.settings_manager import QueueSettings
 
 ONE_MINUTE = datetime.timedelta(seconds=60)
@@ -18,14 +17,15 @@ def qi(name: str, duration: datetime.timedelta, session: str, performer: str, **
             "performer_name": performer,
             "video_variant": "Default",
             "subtitle_variant": "Default",
-        } | kwargs
+        }
+        | kwargs
     )
 
 
 @pytest.fixture
 def qu() -> Queue:
     qu = Queue([], settings=QueueSettings(track_space=datetime.timedelta(seconds=10)))
-    qu._now = datetime.datetime(2022, 1, 1, tzinfo=datetime.timezone.utc)
+    qu._now = datetime.datetime(2022, 1, 1, tzinfo=datetime.UTC)
     return qu
 
 
@@ -54,7 +54,7 @@ def test_queue_time_moves_forwards(qu: Queue):
     qu.play(immediate=False)  # play queues a track to start in 1s
     assert qu.playing is None
     qu._now += datetime.timedelta(seconds=1)
-    assert qu.playing
+    assert qu.playing is not None
     assert qu.playing.track_id == "Track1"
     qu._now += datetime.timedelta(seconds=30)
     assert qu.playing.track_id == "Track1"
@@ -168,7 +168,7 @@ def test_queue_stop(qu: Queue):
     assert qu.playing.track_id == "Track6"
     qu.stop()
     assert not qu.playing
-    assert all([i.start_time for i in qu.past])
+    assert all(i.start_time for i in qu.past)
 
     assert [i.start_time for i in qu.future] == [None, None]
     qu._now += datetime.timedelta(seconds=60)
@@ -237,7 +237,7 @@ def test_queue_seek_backwards(qu: Queue):
     assert qu.items[0].start_time == qu.now - datetime.timedelta(seconds=60) - qu.track_space / 2
     assert qu.items[1].start_time == qu.now + qu.track_space
     # From the middle of a track
-    qu._now += qu.track_space + datetime.timedelta(seconds=30)  # type: ignore
+    qu._now += qu.track_space + datetime.timedelta(seconds=30)
     # Seeking backward within track should move exactly, without adjusting past tracks
     qu.seek_backwards(10)
     assert qu.items[0].start_time == qu.now - datetime.timedelta(seconds=90) - qu.track_space * 1.5
@@ -252,7 +252,7 @@ def test_queue_get(qu: Queue):
     # .get(id)
     track10 = qi("Track10", ONE_MINUTE, "TestSession10", "test_name")
     qu.add(track10)
-    index, queue_item = qu.get(track10.id)
+    _index, queue_item = qu.get(track10.id)
     assert queue_item
     assert queue_item.track_id == "Track10"
 
@@ -280,5 +280,5 @@ def test_queue_move(qu: Queue):
 
     qu.play(immediate=True)
     qu._now += datetime.timedelta(seconds=60 * 5)
-    with pytest.raises(AssertionError) as exc_info:
+    with pytest.raises(AssertionError):
         qu.move(t4.id, t3.id)

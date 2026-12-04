@@ -1,12 +1,13 @@
 import types
-import aiomqtt
-import sanic
 from pathlib import Path
 
+import aiomqtt
+import sanic
+
 from .login_manager import LoginManager
-from .track_manager import TrackManager
 from .queue_manager import QueueManager
 from .settings_manager import SettingsManager
+from .track_manager import TrackManager
 
 
 class Ctx(types.SimpleNamespace):

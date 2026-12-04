@@ -1,10 +1,9 @@
-import pytest
-
 import datetime
 
-from api_queue.queue_model import Queue, QueueItem
-from api_queue.queue_updated_actions import validate_queue, QueueValidationError
+import pytest
 
+from api_queue.queue_model import Queue, QueueItem
+from api_queue.queue_updated_actions import QueueValidationError, validate_queue
 
 ONE_MINUTE = datetime.timedelta(seconds=60)
 
@@ -18,7 +17,8 @@ def qi(name: str, duration: datetime.timedelta, session: str, performer: str, **
             "performer_name": performer,
             "video_variant": "Default",
             "subtitle_variant": "Default",
-        } | kwargs
+        }
+        | kwargs
     )
 
 

@@ -13,11 +13,12 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "mypy",
-    "pytest",
-    "pytest-asyncio",
-    "pytest-mypy",
+    "ty",
     "ruff",
+    "pytest",
+    "pytest-ty",
+    "pytest-ruff",
+    "pytest-asyncio",
     "types-aiofiles",
     "types-dateparser",
     "types-requests",
@@ -28,7 +29,7 @@ backend = "backend.upload:main"
 
 [tool.pytest]
 asyncio_mode = "auto"
-addopts = ["--doctest-modules", "-p", "no:cacheprovider"]  # --mypy # mypy slows my flow down
+addopts = ["--doctest-modules", "--ty", "--ruff", "--ruff-format"]
 filterwarnings = [
 ]
 

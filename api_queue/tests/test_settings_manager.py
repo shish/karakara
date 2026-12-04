@@ -1,7 +1,7 @@
-from pathlib import Path
 import datetime
+from pathlib import Path
 
-from api_queue.settings_manager import SettingsManager, QueueSettings
+from api_queue.settings_manager import QueueSettings, SettingsManager
 
 
 def test_settings_manager(tmp_path: Path):
@@ -45,8 +45,8 @@ def test_settings_custom():
         forced_tags=["green:forced"],
         preview_volume=0.5,
         coming_soon_track_count=3,
-        validation_event_start_datetime=datetime.datetime(2024, 1, 1, tzinfo=datetime.timezone.utc),
-        validation_event_end_datetime=datetime.datetime(2024, 12, 31, 23, 59, 59, tzinfo=datetime.timezone.utc),
+        validation_event_start_datetime=datetime.datetime(2024, 1, 1, tzinfo=datetime.UTC),
+        validation_event_end_datetime=datetime.datetime(2024, 12, 31, 23, 59, 59, tzinfo=datetime.UTC),
         auto_reorder_queue=True,
     )
     assert qs.title == "Custom Room"
@@ -87,8 +87,8 @@ def test_settings_datetime_timezones():
         validation_event_start_datetime="2024-01-01T00:00:00+02:00",  # pyright: ignore[reportArgumentType]
         validation_event_end_datetime="2024-01-01T00:08:00",  # pyright: ignore[reportArgumentType]
     )
-    assert qs.validation_event_start_datetime == datetime.datetime(2023, 12, 31, 22, 0, tzinfo=datetime.timezone.utc)
-    assert qs.validation_event_end_datetime == datetime.datetime(2024, 1, 1, 0, 8, tzinfo=datetime.timezone.utc)
+    assert qs.validation_event_start_datetime == datetime.datetime(2023, 12, 31, 22, 0, tzinfo=datetime.UTC)
+    assert qs.validation_event_end_datetime == datetime.datetime(2024, 1, 1, 0, 8, tzinfo=datetime.UTC)
 
 
 def test_settings_invalid():
