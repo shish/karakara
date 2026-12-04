@@ -4,7 +4,7 @@ import subprocess
 import urllib.request
 from collections.abc import AsyncGenerator, Mapping, Sequence
 from pathlib import Path
-from types import MappingProxyType, TracebackType
+from types import TracebackType
 from typing import Self
 
 import pytest
@@ -25,18 +25,20 @@ type Json = JsonObject | JsonSequence
 def request(
     url: str,
     method: str = "GET",
-    headers: Mapping[str, str] = MappingProxyType({}),
+    headers: dict[str, str] | None = None,
     data: bytes | None = None,
 ) -> bytes:
-    request = urllib.request.Request(url=url, method=method, data=data, headers=headers)  # type: ignore
+    request = urllib.request.Request(
+        url=url, method=method, data=data, headers=headers or {}
+    )
     with urllib.request.urlopen(request) as f:
         return f.read()
 
 
 def request_json(
-    url, method="GET", headers: Mapping[str, str] = MappingProxyType({}), data=None
+    url, method="GET", headers: dict[str, str] | None = None, data=None
 ) -> Json:
-    headers = {"content-type": "text/javascript"} | headers  # type: ignore
+    headers = {"content-type": "text/javascript"} | (headers or {})
     return json.loads(request(url, method, headers, data))
 
 

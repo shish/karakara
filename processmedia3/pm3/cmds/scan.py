@@ -66,7 +66,7 @@ def _filename_to_track_id(text: str) -> str:
     'Hello_World'
     """
     # text="Anime/My Song (Miku ver) [Instrumental].txt"
-    text = text.split('/')[-1].rsplit('.', 1)[0]
+    text = text.split("/")[-1].rsplit(".", 1)[0]
     # text="My Song (Miku ver) [Instrumental]"
     text = text.title()
     # text="My Song (Miku Ver) [Instrumental]"

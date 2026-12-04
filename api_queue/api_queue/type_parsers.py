@@ -5,7 +5,7 @@ import pytimeparse2
 
 
 def parse_timedelta(
-    duration: int | float | str | None | datetime.timedelta,
+    duration: float | str | None | datetime.timedelta,
 ) -> datetime.timedelta | None:
     """
     >>> parse_timedelta(None)
@@ -38,25 +38,24 @@ def parse_timedelta(
         return None
     if isinstance(duration, datetime.timedelta):
         return duration
-    seconds = duration
     if isinstance(duration, (int, float)):
         seconds = duration
-    if isinstance(duration, str):
+    else:
         # ISO durations (used by pydantic / msgspec, etc),
         # eg "PT1M30S", can be parsed by pytimeparse2 if
         # we strip "PT" from the front.
-        if duration.startswith("PT"):
-            duration = duration[2:]
+        duration = duration.removeprefix("PT")
         seconds = pytimeparse2.parse(duration)
-    if not isinstance(seconds, (int, float)):
-        raise ValueError(f"unable to parse seconds from {duration}")
+        if seconds is None:
+            raise ValueError("invalid duration")
+        assert isinstance(seconds, (int, float))
     if seconds < 0:
         raise ValueError("must be positive")
     return datetime.timedelta(seconds=seconds)
 
 
 def parse_datetime(
-    value: str | int | float | None | datetime.datetime,
+    value: str | float | None | datetime.datetime,
 ) -> datetime.datetime | None:
     """
     >>> parse_datetime(None)
@@ -84,7 +83,7 @@ def parse_datetime(
     if isinstance(value, datetime.datetime):
         dt = value
     if isinstance(value, (int, float)):
-        dt = datetime.datetime.fromtimestamp(value, tz=datetime.timezone.utc)
+        dt = datetime.datetime.fromtimestamp(value, tz=datetime.UTC)
     if isinstance(value, str):
         dt = dateparser.parse(value)
         if not dt:
@@ -92,7 +91,7 @@ def parse_datetime(
     if not dt:
         return None
     if not dt.tzinfo:
-        dt = dt.replace(tzinfo=datetime.timezone.utc)
+        dt = dt.replace(tzinfo=datetime.UTC)
     # if dt < (datetime.datetime.now(tz=datetime.timezone.utc) - datetime.timedelta(days=1)):
     #    raise ValueError(f'dates in the past are probably not what you want {dt}')
     return dt

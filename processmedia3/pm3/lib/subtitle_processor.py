@@ -534,9 +534,7 @@ class SubFile:
     re_ssa_line = re.compile(
         r"Dialogue:.+?,(?P<start>.+?),(?P<end>.+?),(?P<style>.*?),(?P<name>.*?),(?P<marginL>.*?),(?P<marginR>.*?),(?P<marginV>.*?),(?P<effect>.*?),(?P<text>.+)[\n$]"
     )
-    re_lrc_line = re.compile(
-        r"\[(?P<minutes>\d{1,2}):(?P<seconds>\d{2})(?:\.(?P<centiseconds>\d+))?\](?P<text>.*)"
-    )
+    re_lrc_line = re.compile(r"\[(?P<minutes>\d{1,2}):(?P<seconds>\d{2})(?:\.(?P<centiseconds>\d+))?\](?P<text>.*)")
 
     def __init__(self, data: str):
         """
@@ -637,7 +635,7 @@ class SubFile:
 
         def strip_formatting(text: str) -> str:
             text = re.sub(r"{.*?}", "", text)
-            return "\n".join(l.strip() for l in text.split("\\N"))
+            return "\n".join(line.strip() for line in text.split("\\N"))
 
         def parse_line(line: dict[str, str], idx: int) -> Subtitle:
             return Subtitle(

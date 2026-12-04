@@ -1,10 +1,9 @@
 import datetime
 from pathlib import Path
 
-from api_queue.settings_manager import SettingsManager
-from api_queue.queue_model import QueueItem
 from api_queue.queue_manager import QueueManager
-
+from api_queue.queue_model import QueueItem
+from api_queue.settings_manager import SettingsManager
 
 # TODO: more queue_manager tests needed
 

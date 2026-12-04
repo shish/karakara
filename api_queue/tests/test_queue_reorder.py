@@ -1,5 +1,6 @@
-import pytest
 import datetime
+
+import pytest
 
 from api_queue.queue_model import Queue, QueueItem
 from api_queue.queue_updated_actions import reorder
@@ -8,7 +9,7 @@ ONE_MINUTE = datetime.timedelta(seconds=60)
 
 
 def _mins_ago(minutes: int) -> datetime.datetime:
-    return datetime.datetime.now(tz=datetime.timezone.utc) - datetime.timedelta(minutes=minutes)
+    return datetime.datetime.now(tz=datetime.UTC) - datetime.timedelta(minutes=minutes)
 
 
 def qi(name: str, duration: datetime.timedelta, session: str, performer: str, **kwargs) -> QueueItem:
@@ -20,7 +21,8 @@ def qi(name: str, duration: datetime.timedelta, session: str, performer: str, **
             "performer_name": performer,
             "video_variant": "Default",
             "subtitle_variant": "Default",
-        } | kwargs
+        }
+        | kwargs
     )
 
 

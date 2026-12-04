@@ -1,6 +1,6 @@
 import collections.abc as ct
-from functools import partial
 import datetime
+from functools import partial
 
 from .queue_model import Queue, QueueItem
 
@@ -90,9 +90,11 @@ def _rank(queue: Queue, queue_item: QueueItem) -> float:
 
     queued_by_this_performer: ct.Sequence[QueueItem] = tuple(
         filter(
-            lambda i: i.performer_name == queue_item.performer_name
-            and i.added_time < queue_item.added_time
-            and _hours_ago(i.added_time) < 3,
+            lambda i: (
+                i.performer_name == queue_item.performer_name
+                and i.added_time < queue_item.added_time
+                and _hours_ago(i.added_time) < 3
+            ),
             queue.items,
         )
     )

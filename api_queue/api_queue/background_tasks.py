@@ -1,9 +1,9 @@
 import asyncio
-from typing import Callable
-from collections.abc import Awaitable
+from collections.abc import Awaitable, Callable
 
 import ujson as json
 from sanic.log import logger as log
+
 from .api_types import App
 
 

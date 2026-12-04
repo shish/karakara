@@ -1,6 +1,6 @@
+import collections.abc as ct
 import datetime
 import typing as t
-import collections.abc as ct
 from pathlib import Path
 
 import annotated_types
@@ -24,7 +24,7 @@ TimeDelta = t.Annotated[
 OptionalDatetime = t.Annotated[
     datetime.datetime | None,
     pydantic.PlainValidator(parse_datetime, json_schema_input_type=str),
-    annotated_types.Timezone(datetime.timezone.utc),
+    annotated_types.Timezone(datetime.UTC),
     # pydantic.PlainSerializer(_parse_datetime, json_schema_input_type=str),
 ]
 

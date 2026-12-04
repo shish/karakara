@@ -1,8 +1,9 @@
-import datetime
 import collections.abc as ct
+import datetime
 import random
 from functools import reduce
 from itertools import pairwise
+
 import pydantic
 
 from .settings_manager import QueueSettings, TimeDelta
@@ -56,7 +57,7 @@ class QueueItem(pydantic.BaseModel):
 
     @staticmethod
     def _now():
-        return datetime.datetime.now(tz=datetime.timezone.utc)
+        return datetime.datetime.now(tz=datetime.UTC)
 
     @pydantic.field_validator("start_time", "debug_str", mode="before")
     @classmethod
@@ -105,7 +106,7 @@ class Queue:
 
     @property
     def now(self) -> datetime.datetime:
-        return self._now or datetime.datetime.now(tz=datetime.timezone.utc)
+        return self._now or datetime.datetime.now(tz=datetime.UTC)
 
     @property
     def past(self) -> ct.Iterable[QueueItem]:
@@ -200,7 +201,7 @@ class Queue:
         )
 
     def delete(self, id: int) -> None:
-        if current := self.current:
+        if current := self.current:  # noqa: SIM102
             # If deleting current item and current item is queued for future playback
             if current.id == id and current.start_time:
                 self.stop()

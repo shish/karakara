@@ -1,11 +1,12 @@
-import pytest
 import collections.abc
+import collections.abc as ct
 import datetime
 import typing as t
-import collections.abc as ct
 
+import pytest
 import ujson as json
 from sanic_testing.testing import TestingResponse as Response
+
 from api_queue.api_types import App
 
 
@@ -15,60 +16,64 @@ class APIQueue:
         self._queue = queue
 
     async def login(self) -> None:
-        request, response = await self.app.asgi_client.post(
-            f"/api/room/{self._queue}/login.json", data=json.dumps(dict(password=self._queue, create=True))
+        _request, response = await self.app.asgi_client.post(
+            f"/api/room/{self._queue}/login.json", data=json.dumps({"password": self._queue, "create": True})
         )
         assert response.status == 200
         assert response.json["is_admin"] is True
 
     async def logout(self) -> None:
-        request, response = await self.app.asgi_client.post(
-            f"/api/room/{self._queue}/login.json", data=json.dumps(dict(password=""))
+        _request, response = await self.app.asgi_client.post(
+            f"/api/room/{self._queue}/login.json", data=json.dumps({"password": ""})
         )
         assert response.status == 200
         assert response.json["is_admin"] is False
 
     @property
     async def queue_csv(self) -> str:
-        request, response = await self.app.asgi_client.get(f"/api/room/{self._queue}/queue.csv")
+        _request, response = await self.app.asgi_client.get(f"/api/room/{self._queue}/queue.csv")
         return response.text
 
     @property
     async def queue(self) -> ct.Sequence[ct.Mapping[str, t.Any]]:
-        request, response = await self.app.asgi_client.get(f"/api/room/{self._queue}/queue.json")
+        _request, response = await self.app.asgi_client.get(f"/api/room/{self._queue}/queue.json")
         return response.json
 
     @property
     async def tracks(self) -> ct.Mapping[str, ct.Mapping[str, t.Any]]:
-        request, response = await self.app.asgi_client.get(f"/api/room/{self._queue}/tracks.json")
+        _request, response = await self.app.asgi_client.get(f"/api/room/{self._queue}/tracks.json")
         return response.json
 
     @property
     async def settings(self) -> ct.Mapping[str, t.Any]:
-        request, response = await self.app.asgi_client.get(f"/api/room/{self._queue}/settings.json")
+        _request, response = await self.app.asgi_client.get(f"/api/room/{self._queue}/settings.json")
         return response.json
 
     async def settings_put(self, payload: ct.Mapping[str, t.Any]) -> Response:
-        request, response = await self.app.asgi_client.put(
+        _request, response = await self.app.asgi_client.put(
             f"/api/room/{self._queue}/settings.json", data=json.dumps(payload)
         )
         return response
 
     async def post(self, **kwargs) -> Response:
         kwargs = {"video_variant": "Default", "subtitle_variant": "Default"} | kwargs
-        request, response = await self.app.asgi_client.post(f"/api/room/{self._queue}/queue.json", data=json.dumps(kwargs))
+        _request, response = await self.app.asgi_client.post(
+            f"/api/room/{self._queue}/queue.json", data=json.dumps(kwargs)
+        )
         return response
 
     async def delete(self, queue_item_id: int) -> Response:
-        request, response = await self.app.asgi_client.delete(f"/api/room/{self._queue}/queue/{queue_item_id}.json")
+        _request, response = await self.app.asgi_client.delete(f"/api/room/{self._queue}/queue/{queue_item_id}.json")
         return response
 
     async def put(self, **kwargs) -> Response:
-        request, response = await self.app.asgi_client.put(f"/api/room/{self._queue}/queue.json", data=json.dumps(kwargs))
+        _request, response = await self.app.asgi_client.put(
+            f"/api/room/{self._queue}/queue.json", data=json.dumps(kwargs)
+        )
         return response
 
     async def command(self, command: str) -> Response:
-        request, response = await self.app.asgi_client.get(f"/api/room/{self._queue}/command/{command}.json")
+        _request, response = await self.app.asgi_client.get(f"/api/room/{self._queue}/command/{command}.json")
         return response
 
 
@@ -82,19 +87,19 @@ async def api_queue(app: App):
 
 @pytest.mark.asyncio
 async def test_queue_invalid_name(app: App):
-    request, response = await app.asgi_client.get("/api/room/キ/queue.json")
+    _request, response = await app.asgi_client.get("/api/room/キ/queue.json")
     assert response.status == 404
-    request, response = await app.asgi_client.get("/api/room/ /queue.json")
+    _request, response = await app.asgi_client.get("/api/room/ /queue.json")
     assert response.status == 404
-    request, response = await app.asgi_client.get("/api/room/queueNameIsFarFarFarFarFarFarToLong/queue.json")
+    _request, response = await app.asgi_client.get("/api/room/queueNameIsFarFarFarFarFarFarToLong/queue.json")
     assert response.status == 404
-    request, response = await app.asgi_client.get("/api/room/キ/queue.csv")
+    _request, response = await app.asgi_client.get("/api/room/キ/queue.csv")
     assert response.status == 404
 
 
 @pytest.mark.asyncio
 async def test_tracks(api_queue: APIQueue):
-    assert "KAT_TUN_Your_side_Instrumental" in (await api_queue.tracks).keys()
+    assert "KAT_TUN_Your_side_Instrumental" in (await api_queue.tracks)
 
 
 @pytest.mark.asyncio
@@ -124,7 +129,7 @@ async def test_queue_settings_change(api_queue: APIQueue, mock_mqtt):
     assert settings["track_space"] == 10.0
 
     assert mock_mqtt.publish.await_args.args == ("room/test/settings", json.dumps(settings))
-    assert mock_mqtt.publish.await_args.kwargs == dict(retain=True)
+    assert mock_mqtt.publish.await_args.kwargs == {"retain": True}
 
 
 @pytest.mark.asyncio
@@ -178,7 +183,7 @@ async def test_queue_add(api_queue: APIQueue, mock_mqtt):
     assert len(queue) == 1
     assert {"track_id": "KAT_TUN_Your_side_Instrumental", "performer_name": "test"}.items() <= queue[0].items()
     assert mock_mqtt.publish.await_args.args == ("room/test/queue", json.dumps(queue))
-    assert mock_mqtt.publish.await_args.kwargs == dict(retain=True)
+    assert mock_mqtt.publish.await_args.kwargs == {"retain": True}
 
 
 @pytest.mark.asyncio
