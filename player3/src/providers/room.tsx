@@ -1,10 +1,10 @@
 import { useSubscription } from "@shish2k/react-mqtt";
 import { ServerTimeContext } from "@shish2k/react-use-servertime";
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 
 import { useApi } from "@/hooks/api";
-import { useMemoObj } from "@/hooks/memo";
+import { useJsonStable } from "@/hooks/memo";
 import type { QueueItem, Settings, User } from "@/types";
 import { current_and_future, get_default_settings } from "@/utils";
 import { ClientContext } from "./client";
@@ -30,14 +30,9 @@ export function RoomProvider(props: any) {
         get_default_settings(),
     );
     const { request, sessionId } = useApi();
-    const newQueue = useMemo(
-        () => current_and_future(now, fullQueue),
-        [now, fullQueue],
-    );
-    // ignore eslint warning - we don't actually care if newQueue
-    // changes, we only care if the _value_ changes
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    const queue = useMemo(() => newQueue, [JSON.stringify(newQueue)]);
+    const newQueue = current_and_future(now, fullQueue);
+    // newQueue changes every time `now` ticks, we only care if the _value_ changes
+    const queue = useJsonStable(newQueue);
 
     useSubscription(`room/${roomName}/queue`, (pkt) => {
         console.groupCollapsed(`mqtt_msg(${pkt.topic})`);
@@ -90,10 +85,10 @@ export function RoomProvider(props: any) {
 
     // This component re-renders every time "now" changes, but
     // we don't want that to cause re-renders in the consumers
-    const ctxVal: RoomContextType = useMemoObj({
+    const ctxVal: RoomContextType = {
         isAdmin,
         queue,
         settings,
-    });
+    };
     return <RoomContext value={ctxVal}>{props.children}</RoomContext>;
 }

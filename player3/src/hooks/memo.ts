@@ -1,8 +1,14 @@
-import { useMemo } from "react";
+import { useState } from "react";
 
-export function useMemoObj<T extends object>(obj: T): T {
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    return useMemo<T>(() => obj, Object.values(obj));
+// React Compiler memoises on reference identity, not on value. This keeps the
+// previous reference while the new value serialises to the same JSON, so
+// consumers only see a new reference when the data actually changes.
+export function useJsonStable<T>(value: T): T {
+    const json = JSON.stringify(value);
+    const [stable, setStable] = useState({ json, value });
+    if (stable.json !== json) {
+        setStable({ json, value });
+        return value;
+    }
+    return stable.value;
 }
-
-export const useMemoArr = useMemo;

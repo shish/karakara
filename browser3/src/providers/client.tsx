@@ -1,6 +1,5 @@
-import { createContext, useCallback, useState } from "react";
+import { createContext, useState } from "react";
 import { useLocalStorage } from "usehooks-ts";
-import { useMemoObj } from "../hooks/memo";
 
 type Notification = {
     text: string;
@@ -45,23 +44,15 @@ export function ClientProvider(props: any) {
     );
     const [notification, setNotification] = useState<Notification>(null);
 
-    const addBookmark = useCallback(
-        (track_id: string): void => {
-            setBookmarks((prev: string[]) => [...prev, track_id]);
-        },
-        [setBookmarks],
-    );
+    const addBookmark = (track_id: string): void => {
+        setBookmarks((prev: string[]) => [...prev, track_id]);
+    };
 
-    const removeBookmark = useCallback(
-        (track_id: string): void => {
-            setBookmarks((prev: string[]) =>
-                prev.filter((x) => x !== track_id),
-            );
-        },
-        [setBookmarks],
-    );
+    const removeBookmark = (track_id: string): void => {
+        setBookmarks((prev: string[]) => prev.filter((x) => x !== track_id));
+    };
 
-    const ctxVal: ClientContextType = useMemoObj({
+    const ctxVal: ClientContextType = {
         roomPassword,
         setRoomPassword,
         showSettings,
@@ -75,6 +66,6 @@ export function ClientProvider(props: any) {
         removeBookmark,
         notification,
         setNotification,
-    });
+    };
     return <ClientContext value={ctxVal}>{props.children}</ClientContext>;
 }

@@ -1,5 +1,5 @@
 import { useFullscreenDocument } from "@mantine/hooks";
-import { type SubmitEvent, useCallback, useContext, useState } from "react";
+import { type SubmitEvent, useContext, useState } from "react";
 
 import { ClientContext } from "@/providers/client";
 import { PageContext } from "@/providers/page";
@@ -14,24 +14,14 @@ export function ConfigMenu(): React.ReactElement {
     const [roomNameEdit, setRoomNameEdit] = useState(roomName ?? "");
     const [roomPasswordEdit, setRoomPasswordEdit] = useState(roomPassword);
 
-    const onSubmit = useCallback(
-        (e: SubmitEvent) => {
-            e.preventDefault();
-            if (roomNameEdit !== roomName) {
-                void navigate(`/${roomNameEdit}`);
-            }
-            setRoomPassword(roomPasswordEdit);
-            setShowSettings(false);
-        },
-        [
-            roomNameEdit,
-            roomName,
-            navigate,
-            setRoomPassword,
-            roomPasswordEdit,
-            setShowSettings,
-        ],
-    );
+    const onSubmit = (e: SubmitEvent) => {
+        e.preventDefault();
+        if (roomNameEdit !== roomName) {
+            void navigate(`/${roomNameEdit}`);
+        }
+        setRoomPassword(roomPasswordEdit);
+        setShowSettings(false);
+    };
 
     return (
         <div className={styles.config}>

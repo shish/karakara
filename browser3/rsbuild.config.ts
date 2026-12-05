@@ -10,7 +10,16 @@ const getBuildDate = () => {
 };
 
 export default defineConfig({
-    plugins: [pluginReact(), pluginSass()],
+    plugins: [
+        pluginReact({
+            reactCompiler: {
+                // fail the build if a component can't be compiled, rather than
+                // silently shipping it un-optimised
+                panicThreshold: "all_errors",
+            },
+        }),
+        pluginSass(),
+    ],
     source: {
         define: {
             __BUILD_DATE__: JSON.stringify(getBuildDate()),
