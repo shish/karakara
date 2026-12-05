@@ -47,7 +47,9 @@ export function LyricsViewer({
                     {lyrics.map((line, n) => (
                         <div
                             key={n}
-                            className={isActive(line) ? styles.active : undefined}
+                            className={
+                                isActive(line) ? styles.active : undefined
+                            }
                         >
                             {line.text}
                         </div>
@@ -61,7 +63,9 @@ export function LyricsViewer({
                     {lyrics.map((line, n) => (
                         <div
                             key={n}
-                            className={isActive(line) ? styles.active : undefined}
+                            className={
+                                isActive(line) ? styles.active : undefined
+                            }
                         >
                             {line.text}
                         </div>

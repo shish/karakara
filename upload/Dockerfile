@@ -3,6 +3,7 @@ FROM node:26 AS build-frontend
     WORKDIR /app
     RUN npm install
     COPY frontend /app/frontend
+    RUN npm run check
     RUN ./node_modules/.bin/rsbuild build --base /upload
 
 FROM python:3.15-alpine AS base
@@ -25,6 +26,7 @@ FROM base AS code
     RUN mkdir /home/user && chmod 777 /home/user
 
 FROM code AS test
+    COPY --from=build-frontend /app/dist /app/dist/
     RUN uv sync
     RUN uv run pytest
 

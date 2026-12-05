@@ -28,7 +28,6 @@ export function FilterList({
     setFilters: (value: string[] | ((filters: string[]) => string[])) => void;
     setExpanded: (value: string | null) => void;
 }): React.ReactElement {
-
     return (
         <List>
             {Object.keys(filters)

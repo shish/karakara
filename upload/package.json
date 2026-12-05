@@ -8,7 +8,7 @@
         "build": "tsc -b && rsbuild build",
         "format": "biome format --write .",
         "lint": "biome lint .",
-        "check": "biome check ."
+        "check": "biome check . && biome format ."
     },
     "dependencies": {
         "react": "^19.3.1",

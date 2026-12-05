@@ -43,7 +43,7 @@ UL.list {
     // FIXME: but the last child of a nested list shouldn't
     // have a border, if the nested list is the last child of
     // the root list...
-    &>LI:last-child {
+    & > LI:last-child {
         border-bottom: 0;
     }
     UL LI:last-child {

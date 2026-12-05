@@ -1,4 +1,28 @@
 MAIN.control ARTICLE {
+    UL LI {
+        // give list-item a specific background so that it
+        // doesn't show up as transparent when dragged
+        background: var(--list-bg);
+        &.drop_source {
+            opacity: 0.5;
+        }
+        &.drop_target {
+            border-top: 5px solid var(--drop-target);
+        }
+        &.drop_last {
+            text-align: center;
+            padding: 1em;
+        }
+        &.public {
+            background: var(--notification-warning);
+        }
+        SPAN.queue_info {
+            .performer {
+                font-weight: normal;
+            }
+        }
+    }
+
     .readme {
         H1 {
             text-align: center;
@@ -29,30 +53,6 @@ MAIN.control ARTICLE {
         }
         .space {
             background: var(--notification-ok);
-        }
-    }
-
-    UL LI {
-        // give list-item a specific background so that it
-        // doesn't show up as transparent when dragged
-        background: var(--list-bg);
-        &.drop_source {
-            opacity: 0.5;
-        }
-        &.drop_target {
-            border-top: 5px solid var(--drop-target);
-        }
-        &.drop_last {
-            text-align: center;
-            padding: 1em;
-        }
-        &.public {
-            background: var(--notification-warning);
-        }
-        SPAN.queue_info {
-            .performer {
-                font-weight: normal;
-            }
         }
     }
 }
