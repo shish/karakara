@@ -2,7 +2,6 @@ import { faCircleXmark } from "@fortawesome/free-solid-svg-icons";
 import { FAIcon } from "@shish2k/react-faicon";
 import { useContext, useEffect, useRef } from "react";
 import { List } from "@/components";
-import { useMemoArr } from "@/hooks/memo";
 import { ClientContext } from "@/providers/client";
 import { ExploreContext } from "@/providers/explore";
 import { RoomContext } from "@/providers/room";
@@ -21,9 +20,9 @@ export function Explorer(): React.ReactElement {
     const { search, setSearch, filters, setFilters, expanded, setExpanded } =
         useContext(ExploreContext);
 
-    const sections = useMemoArr(
-        () => group_tracks(filters, find_tracks(trackList, filters, search)),
-        [trackList, search, filters],
+    const sections = group_tracks(
+        filters,
+        find_tracks(trackList, filters, search),
     );
 
     const containerRef = useRef<HTMLDivElement>(null);

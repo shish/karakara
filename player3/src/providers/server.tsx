@@ -3,7 +3,6 @@ import { createContext, useEffect, useState } from "react";
 import { useLocalStorage } from "usehooks-ts";
 
 import { useApi } from "@/hooks/api";
-import { useMemoObj } from "@/hooks/memo";
 import type { Track } from "@/types";
 import { mqtt_url } from "@/utils";
 
@@ -47,12 +46,12 @@ function InternalServerProvider(props: any) {
         });
     }, [request, tracksUpdated]);
 
-    const ctxVal: ServerContextType = useMemoObj({
+    const ctxVal: ServerContextType = {
         tracks,
         downloadSize,
         downloadDone,
         connected,
-    });
+    };
     return <ServerContext value={ctxVal}>{props.children}</ServerContext>;
 }
 

@@ -1,5 +1,4 @@
 import { List } from "@/components";
-import { useMemoArr } from "@/hooks/memo";
 import type { Track } from "@/types";
 
 import { TrackItem } from "./TrackItem";
@@ -13,10 +12,7 @@ export function Bookmarks({
     tracks: Record<string, Track>;
     trackList: Track[];
 }) {
-    const visibleTrackIDs = useMemoArr(
-        () => trackList.map((track) => track.id),
-        [trackList],
-    );
+    const visibleTrackIDs = trackList.map((track) => track.id);
     return (
         <div>
             <h2>Bookmarks</h2>

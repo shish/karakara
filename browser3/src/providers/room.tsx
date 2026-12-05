@@ -1,9 +1,9 @@
 import { useSubscription } from "@shish2k/react-mqtt";
 import { ServerTimeContext } from "@shish2k/react-use-servertime";
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 
 import { useApi } from "@/hooks/api";
-import { useMemoObj } from "@/hooks/memo";
+import { useJsonStable } from "@/hooks/memo";
 import type { QueueItem, Settings, Track, User } from "@/types";
 import {
     current_and_future,
@@ -44,14 +44,9 @@ export function RoomProvider(props: any) {
         get_default_settings(),
     );
     const { request, sessionId } = useApi();
-    const newQueue = useMemo(
-        () => current_and_future(now, fullQueue),
-        [now, fullQueue],
-    );
-    // ignore eslint warning - we don't actually care if newQueue
-    // changes, we only care if the _value_ changes
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    const queue = useMemo(() => newQueue, [JSON.stringify(newQueue)]);
+    const newQueue = current_and_future(now, fullQueue);
+    // newQueue changes every time `now` ticks, we only care if the _value_ changes
+    const queue = useJsonStable(newQueue);
 
     useSubscription(`room/${roomName}/queue`, (pkt) => {
         console.groupCollapsed(`mqtt_msg(${pkt.topic})`);
@@ -69,19 +64,16 @@ export function RoomProvider(props: any) {
 
     const hiddenTags = settings.hidden_tags;
     const forcedTags = settings.forced_tags;
-    const trackList = useMemo(() => {
-        // going from a dict of "all tracks known to the system" to a list of
-        // "all tracks active for this room, sorted alphabetically" takes 15ms,
-        // so let's do that and cache the results, and then the user can search
-        // within this pre-filtered / pre-sorted list (which takes 1ms)
-        let trackList = Object.values(tracks);
-        if (hiddenTags) trackList = apply_hidden(trackList, hiddenTags);
-        if (forcedTags) trackList = apply_tags(trackList, forcedTags);
-        trackList = trackList.sort((a, b) =>
-            normalise_cmp(track_title(a), track_title(b)),
-        );
-        return trackList;
-    }, [tracks, hiddenTags, forcedTags]);
+    // going from a dict of "all tracks known to the system" to a list of
+    // "all tracks active for this room, sorted alphabetically" takes 15ms,
+    // so the user can search within this pre-filtered / pre-sorted list (which
+    // takes 1ms)
+    let trackList = Object.values(tracks);
+    if (hiddenTags) trackList = apply_hidden(trackList, hiddenTags);
+    if (forcedTags) trackList = apply_tags(trackList, forcedTags);
+    trackList = trackList.sort((a, b) =>
+        normalise_cmp(track_title(a), track_title(b)),
+    );
 
     useEffect(() => {
         request<User>({
@@ -125,13 +117,13 @@ export function RoomProvider(props: any) {
         });
     }, [request, roomName, isAdmin, sessionId]);
 
-    const ctxVal: RoomContextType = useMemoObj({
+    const ctxVal: RoomContextType = {
         trackList,
         isAdmin,
         queue: optimisticQueue ?? queue,
         fullQueue,
         setOptimisticQueue,
         settings,
-    });
+    };
     return <RoomContext value={ctxVal}>{props.children}</RoomContext>;
 }

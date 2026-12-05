@@ -5,7 +5,6 @@ import * as THREE from "three";
 import { type Group, TextureLoader } from "three";
 import { useMediaQuery } from "usehooks-ts";
 
-import { useMemoArr } from "@/hooks/memo";
 import { RoomContext } from "@/providers/room";
 import { ServerContext } from "@/providers/server";
 import world from "@/static/world.svg";
@@ -17,13 +16,14 @@ function StatsTable({ tracks }: { tracks: Record<string, Track> }) {
     // computing stats only takes ~10ms, but we don't want that to happen
     // in the middle of rendering the globe
     const ts = Object.values(tracks);
+    const totalSeconds = ts
+        .map((t) => t.duration)
+        .reduce((sum, n) => sum + n, 0);
     const stats = {
         tracks: ts.length,
         artists: new Set(ts.map((t) => t.tags.artist?.[0])).size,
         shows: new Set(ts.map((t) => t.tags.from?.[0])).size,
-        hours: Math.floor(
-            ts.map((t) => t.duration).reduce((sum, n) => sum + n, 0) / 60 / 60,
-        ),
+        hours: Math.floor(totalSeconds / 60 / 60),
     };
 
     return (
@@ -71,11 +71,9 @@ function MyScene() {
     const text2 = useRef<Group>(null);
     const colorMap = useLoader(TextureLoader, world) as THREE.Texture;
 
-    const thumbs = useMemoArr(() => {
-        return getNiceTracks(tracks, 20).map((track) =>
-            attachment_path(track.attachments.image[0]),
-        );
-    }, [tracks]);
+    const thumbs = getNiceTracks(tracks, 20).map((track) =>
+        attachment_path(track.attachments.image[0]),
+    );
 
     useThree((state) => {
         // these debug functions can randomly take ~100ms

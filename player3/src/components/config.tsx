@@ -1,6 +1,6 @@
 import { useFullscreenDocument } from "@mantine/hooks";
 import { ServerTimeContext } from "@shish2k/react-use-servertime";
-import { type SubmitEvent, useCallback, useContext, useState } from "react";
+import { type SubmitEvent, useContext, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { ClientContext } from "@/providers/client";
@@ -25,24 +25,14 @@ export function ConfigMenu() {
     const [roomPasswordEdit, setRoomPasswordEdit] = useState(roomPassword);
     const navigate = useNavigate();
 
-    const onSubmit = useCallback(
-        (e: SubmitEvent) => {
-            e.preventDefault();
-            if (roomNameEdit !== roomName) {
-                void navigate(`/${roomNameEdit}`);
-            }
-            setRoomPassword(roomPasswordEdit);
-            setShowSettings(false);
-        },
-        [
-            navigate,
-            roomName,
-            roomNameEdit,
-            roomPasswordEdit,
-            setRoomPassword,
-            setShowSettings,
-        ],
-    );
+    const onSubmit = (e: SubmitEvent) => {
+        e.preventDefault();
+        if (roomNameEdit !== roomName) {
+            void navigate(`/${roomNameEdit}`);
+        }
+        setRoomPassword(roomPasswordEdit);
+        setShowSettings(false);
+    };
 
     return (
         <div className={"config"}>
