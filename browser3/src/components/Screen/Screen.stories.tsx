@@ -1,10 +1,10 @@
 import { faArrowLeft, faCog } from "@fortawesome/free-solid-svg-icons";
 import { FAIcon } from "@shish2k/react-faicon";
-import type { Meta, StoryObj } from "storybook-react-rsbuild";
+import preview from "../../../.storybook/preview";
 import { ButtonRow } from "../ButtonRow/ButtonRow";
 import { Screen } from "./Screen";
 
-const meta = {
+const meta = preview.meta({
     title: "Components/Screen",
     component: Screen,
     parameters: {
@@ -12,12 +12,9 @@ const meta = {
         layout: "fullscreen",
     },
     tags: ["autodocs"],
-} satisfies Meta<typeof Screen>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         title: "Screen Title",
         children: (
@@ -27,9 +24,9 @@ export const Default: Story = {
             </div>
         ),
     },
-};
+});
 
-export const CompleteExample: Story = {
+export const CompleteExample = meta.story({
     args: {
         title: "Complete Screen Example",
         className: "example-screen",
@@ -58,9 +55,9 @@ export const CompleteExample: Story = {
             </div>
         ),
     },
-};
+});
 
-export const PairedScreenExample: Story = {
+export const PairedScreenExample = meta.story({
     args: {
         title: "moo",
     },
@@ -84,4 +81,4 @@ export const PairedScreenExample: Story = {
             </Screen>
         </div>
     ),
-};
+});

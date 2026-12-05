@@ -1,9 +1,9 @@
 import { expect, userEvent, within } from "storybook/test";
-import type { Meta, StoryObj } from "storybook-react-rsbuild";
 import { queue } from "@/utils/test_data";
+import preview from "../../../.storybook/preview";
 import Control from "./control";
 
-const meta = {
+const meta = preview.meta({
     title: "Screens/Control",
     component: Control,
     parameters: {
@@ -11,12 +11,9 @@ const meta = {
         layout: "fullscreen",
     },
     tags: ["autodocs"],
-} satisfies Meta<typeof Control>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const NoTracks: Story = {
+export const NoTracks = meta.story({
     parameters: {
         testProps: {
             room: {
@@ -28,9 +25,9 @@ export const NoTracks: Story = {
         const canvas = within(canvasElement);
         await expect(canvas.getByText("READ ME :)")).toBeInTheDocument();
     },
-};
+});
 
-export const NowPlayingNoTime: Story = {
+export const NowPlayingNoTime = meta.story({
     parameters: {
         testProps: {
             serverTime: { now: 1000 },
@@ -49,9 +46,9 @@ export const NowPlayingNoTime: Story = {
         const counts = canvas.queryAllByText(/^(In|Now)/);
         await expect(counts.length).toBe(0);
     },
-};
+});
 
-export const NowPlayingInTheFuture: Story = {
+export const NowPlayingInTheFuture = meta.story({
     parameters: {
         testProps: {
             serverTime: { now: 1000 },
@@ -69,9 +66,9 @@ export const NowPlayingInTheFuture: Story = {
         const canvas = within(canvasElement);
         await expect(canvas.getByText("In 2 mins")).toBeInTheDocument();
     },
-};
+});
 
-export const NowPlayingNow: Story = {
+export const NowPlayingNow = meta.story({
     parameters: {
         testProps: {
             serverTime: { now: 1000 },
@@ -90,9 +87,9 @@ export const NowPlayingNow: Story = {
         const canvas = within(canvasElement);
         await expect(canvas.getByText("Now")).toBeInTheDocument();
     },
-};
+});
 
-export const DragAndDropToTop: Story = {
+export const DragAndDropToTop = meta.story({
     parameters: {
         testProps: {},
         msw: {
@@ -128,9 +125,9 @@ export const DragAndDropToTop: Story = {
             ]);
         }
     },
-};
+});
 
-export const DragAndDropToBottom: Story = {
+export const DragAndDropToBottom = meta.story({
     parameters: {
         testProps: {},
         msw: {
@@ -162,4 +159,4 @@ export const DragAndDropToBottom: Story = {
         // Verify "Shish" appears in the queue
         await expect(canvas.getByText("Shish")).toBeInTheDocument();
     },
-};
+});

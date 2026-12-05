@@ -1,24 +1,21 @@
 import { faEllipsisVertical, faPlay } from "@fortawesome/free-solid-svg-icons";
 import { FAIcon } from "@shish2k/react-faicon";
-import type { Meta, StoryObj } from "storybook-react-rsbuild";
 import { tracks } from "@/utils/test_data";
+import preview from "../../../.storybook/preview";
 import { List } from "./List";
 import { ListItem } from "./ListItem";
 import { Thumb } from "./Thumb";
 
-const meta = {
+const meta = preview.meta({
     title: "Components/List",
     component: List,
     parameters: {
         layout: "padded",
     },
     tags: ["autodocs"],
-} satisfies Meta<typeof List>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const WithBasicItems: Story = {
+export const WithBasicItems = meta.story({
     args: {
         children: (
             <>
@@ -28,9 +25,9 @@ export const WithBasicItems: Story = {
             </>
         ),
     },
-};
+});
 
-export const WithCounts: Story = {
+export const WithCounts = meta.story({
     args: {
         children: (
             <>
@@ -40,9 +37,9 @@ export const WithCounts: Story = {
             </>
         ),
     },
-};
+});
 
-export const WithThumbs: Story = {
+export const WithThumbs = meta.story({
     args: {
         children: (
             <>
@@ -59,9 +56,9 @@ export const WithThumbs: Story = {
             </>
         ),
     },
-};
+});
 
-export const WithActions: Story = {
+export const WithActions = meta.story({
     args: {
         children: (
             <>
@@ -83,9 +80,9 @@ export const WithActions: Story = {
             </>
         ),
     },
-};
+});
 
-export const ComplexListItems: Story = {
+export const ComplexListItems = meta.story({
     args: {
         children: (
             <>
@@ -119,15 +116,15 @@ export const ComplexListItems: Story = {
             </>
         ),
     },
-};
+});
 
-export const Empty: Story = {
+export const Empty = meta.story({
     args: {
         children: null,
     },
-};
+});
 
-export const WithNesting: Story = {
+export const WithNesting = meta.story({
     args: {
         children: (
             <>
@@ -155,4 +152,4 @@ export const WithNesting: Story = {
             </>
         ),
     },
-};
+});

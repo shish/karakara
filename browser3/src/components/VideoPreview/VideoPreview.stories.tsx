@@ -1,18 +1,15 @@
-import type { Meta, StoryObj } from "storybook-react-rsbuild";
 import type { Track } from "@/types";
+import preview from "../../../.storybook/preview";
 import { VideoPreview } from "./VideoPreview";
 
-const meta = {
+const meta = preview.meta({
     title: "Components/VideoPreview",
     component: VideoPreview,
     parameters: {
         layout: "padded",
     },
     tags: ["autodocs"],
-} satisfies Meta<typeof VideoPreview>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const mockTrack: Track = {
     id: "Bad_Apple",
@@ -93,18 +90,18 @@ const mockTrack: Track = {
     },
 };
 
-export const VocalEnglish: Story = {
+export const VocalEnglish = meta.story({
     args: {
         track: mockTrack,
         videoVariant: "Vocal",
         subtitleVariant: "English",
     },
-};
+});
 
-export const InstrumentalJapanese: Story = {
+export const InstrumentalJapanese = meta.story({
     args: {
         track: mockTrack,
         videoVariant: "Instrumental",
         subtitleVariant: "Japanese",
     },
-};
+});

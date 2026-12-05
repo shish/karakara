@@ -1,22 +1,19 @@
-import type { Meta, StoryObj } from "storybook-react-rsbuild";
 import { Screen } from "@/components";
 import { ClientContext } from "@/providers/client";
 import { PageContext } from "@/providers/page";
+import preview from "../../../.storybook/preview";
 import { ConfigMenu } from "./ConfigMenu";
 
-const meta = {
+const meta = preview.meta({
     title: "Components/ConfigMenu",
     component: ConfigMenu,
     parameters: {
         layout: "centered",
     },
     tags: ["autodocs"],
-} satisfies Meta<typeof ConfigMenu>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     parameters: {
         kkFullscreen: true,
         layout: "fullscreen",
@@ -47,9 +44,9 @@ export const Default: Story = {
             </PageContext>
         ),
     ],
-};
+});
 
-export const WithPassword: Story = {
+export const WithPassword = meta.story({
     decorators: [
         (Story) => (
             <PageContext
@@ -75,9 +72,9 @@ export const WithPassword: Story = {
             </PageContext>
         ),
     ],
-};
+});
 
-export const BoothMode: Story = {
+export const BoothMode = meta.story({
     decorators: [
         (Story) => (
             <PageContext
@@ -103,9 +100,9 @@ export const BoothMode: Story = {
             </PageContext>
         ),
     ],
-};
+});
 
-export const Fullscreen: Story = {
+export const Fullscreen = meta.story({
     decorators: [
         (Story) => (
             <PageContext
@@ -131,9 +128,9 @@ export const Fullscreen: Story = {
             </PageContext>
         ),
     ],
-};
+});
 
-export const AllOptionsEnabled: Story = {
+export const AllOptionsEnabled = meta.story({
     decorators: [
         (Story) => (
             <PageContext
@@ -159,4 +156,4 @@ export const AllOptionsEnabled: Story = {
             </PageContext>
         ),
     ],
-};
+});

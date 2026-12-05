@@ -1,11 +1,11 @@
-import type { Meta, StoryObj } from "storybook-react-rsbuild";
 import { ButtonRow, Screen } from "@/components";
 import { ClientContext } from "@/providers/client";
+import preview from "../../../.storybook/preview";
 import { Notification } from "./Notification";
 
 import styles from "./Notification.module.scss";
 
-const meta = {
+const meta = preview.meta({
     title: "Components/Notification",
     component: Notification,
     parameters: {
@@ -13,10 +13,7 @@ const meta = {
         layout: "padded",
     },
     tags: ["autodocs"],
-} satisfies Meta<typeof Notification>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const testStyles = {
     position: "relative",
@@ -24,7 +21,7 @@ const testStyles = {
     width: "20em",
 } as React.CSSProperties;
 
-export const ColourTest: Story = {
+export const ColourTest = meta.story({
     decorators: [
         () => (
             <Screen
@@ -54,9 +51,9 @@ export const ColourTest: Story = {
             </Screen>
         ),
     ],
-};
+});
 
-export const Ok: Story = {
+export const Ok = meta.story({
     decorators: [
         (Story) => (
             <ClientContext
@@ -74,9 +71,9 @@ export const Ok: Story = {
             </ClientContext>
         ),
     ],
-};
+});
 
-export const Warning: Story = {
+export const Warning = meta.story({
     decorators: [
         (Story) => (
             <ClientContext
@@ -94,9 +91,9 @@ export const Warning: Story = {
             </ClientContext>
         ),
     ],
-};
+});
 
-export const Error_: Story = {
+export const Error_ = meta.story({
     name: "Error",
     decorators: [
         (Story) => (
@@ -115,9 +112,9 @@ export const Error_: Story = {
             </ClientContext>
         ),
     ],
-};
+});
 
-export const NoNotification: Story = {
+export const NoNotification = meta.story({
     decorators: [
         (Story) => (
             <ClientContext
@@ -132,9 +129,9 @@ export const NoNotification: Story = {
             </ClientContext>
         ),
     ],
-};
+});
 
-export const LongMessage: Story = {
+export const LongMessage = meta.story({
     decorators: [
         (Story) => (
             <ClientContext
@@ -152,4 +149,4 @@ export const LongMessage: Story = {
             </ClientContext>
         ),
     ],
-};
+});

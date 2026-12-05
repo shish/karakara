@@ -1,12 +1,12 @@
-import type { Meta, StoryObj } from "storybook-react-rsbuild";
 import { List } from "@/components";
 import type { Track } from "@/types";
 import { tracks } from "@/utils/test_data";
+import preview from "../../../.storybook/preview";
 import { LyricsViewer } from "./LyricsViewer";
 
 const mockTrack: Track = tracks["track_id_1"];
 
-const meta = {
+const meta = preview.meta({
     title: "Components/LyricsViewer",
     component: LyricsViewer,
     parameters: {
@@ -24,20 +24,17 @@ const meta = {
             description: "Subtitle variant to display",
         },
     },
-} satisfies Meta<typeof LyricsViewer>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         track: mockTrack,
         variant: "Japanese",
         listItem: false,
     },
-};
+});
 
-export const AsListItem: Story = {
+export const AsListItem = meta.story({
     args: {
         track: mockTrack,
         variant: "English",
@@ -50,9 +47,9 @@ export const AsListItem: Story = {
             </List>
         ),
     ],
-};
+});
 
-export const NoLyrics: Story = {
+export const NoLyrics = meta.story({
     args: {
         track: {
             ...mockTrack,
@@ -64,4 +61,4 @@ export const NoLyrics: Story = {
         variant: "English",
         listItem: false,
     },
-};
+});

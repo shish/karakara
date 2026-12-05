@@ -1,18 +1,15 @@
-import type { Meta, StoryObj } from "storybook-react-rsbuild";
 import { useState } from "react";
+import preview from "../../../.storybook/preview";
 import { GroupedFilterList } from "./GroupedFilterList";
 
-const meta = {
+const meta = preview.meta({
     title: "Components/GroupedFilterList",
     component: GroupedFilterList,
     parameters: {
         layout: "padded",
     },
     tags: ["autodocs"],
-} satisfies Meta<typeof GroupedFilterList>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 function GroupedFilterListWrapper(props: any) {
     const [filters, setFilters] = useState<string[]>([]);
@@ -44,28 +41,28 @@ function GroupedFilterListWrapper(props: any) {
     );
 }
 
-export const Default: Story = {
+export const Default = meta.story({
     render: (props) => <GroupedFilterListWrapper {...props} />,
     args: {
         heading: "Genre",
         filters: {
-            "Rock": {
+            Rock: {
                 "The Beatles": 45,
-                "Queen": 38,
+                Queen: 38,
                 "David Bowie": 32,
                 "The Rolling Stones": 28,
             },
-            "Pop": {
+            Pop: {
                 "Michael Jackson": 42,
-                "Madonna": 35,
-                "Prince": 28,
+                Madonna: 35,
+                Prince: 28,
             },
-            "Metal": {
+            Metal: {
                 "Iron Maiden": 25,
                 "Black Sabbath": 20,
-                "Metallica": 18,
+                Metallica: 18,
             },
-            "Jazz": {
+            Jazz: {
                 "Miles Davis": 15,
                 "John Coltrane": 12,
                 "Billie Holiday": 10,
@@ -75,4 +72,4 @@ export const Default: Story = {
         setExpanded: () => {},
         setFilters: () => {},
     },
-};
+});

@@ -1,19 +1,16 @@
 import { expect, within } from "storybook/test";
-import type { Meta, StoryObj } from "storybook-react-rsbuild";
 import type { Track } from "@/types";
+import preview from "../../../.storybook/preview";
 import { TagsViewer } from "./TagsViewer";
 
-const meta = {
+const meta = preview.meta({
     title: "Components/TagsViewer",
     component: TagsViewer,
     parameters: {
         layout: "padded",
     },
     tags: ["autodocs"],
-} satisfies Meta<typeof TagsViewer>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const mockTrack: Track = {
     id: "track-1",
@@ -39,13 +36,13 @@ const mockTrack: Track = {
     },
 };
 
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         track: mockTrack,
     },
-};
+});
 
-export const MinimalTags: Story = {
+export const MinimalTags = meta.story({
     args: {
         track: {
             ...mockTrack,
@@ -57,9 +54,9 @@ export const MinimalTags: Story = {
             },
         },
     },
-};
+});
 
-export const ManyTags: Story = {
+export const ManyTags = meta.story({
     args: {
         track: {
             ...mockTrack,
@@ -83,9 +80,9 @@ export const ManyTags: Story = {
             },
         },
     },
-};
+});
 
-export const SpecialTags: Story = {
+export const SpecialTags = meta.story({
     args: {
         track: {
             ...mockTrack,
@@ -107,4 +104,4 @@ export const SpecialTags: Story = {
         const durationTag = await canvas.findByText("3m33s");
         await expect(durationTag).toBeInTheDocument();
     },
-};
+});

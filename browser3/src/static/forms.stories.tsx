@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from "storybook-react-rsbuild";
 import { ButtonRow, Screen } from "@/components";
+import preview from "../../.storybook/preview";
 
 // Shared container style
 const Container = ({ children }: { children: React.ReactNode }) => (
@@ -492,7 +492,7 @@ const AllFormElements = () => (
 );
 
 // Meta configuration
-const meta: Meta = {
+const meta = preview.meta({
     title: "Static/Forms",
     parameters: {
         kkFullscreen: true,
@@ -516,61 +516,59 @@ const meta: Meta = {
             </Screen>
         ),
     ],
-};
-
-export default meta;
+});
 
 // Stories
-export const Form: StoryObj = {
+export const Form = meta.story({
     name: "Complete Form",
     render: () => <CompleteForm />,
-};
+});
 
-export const All: StoryObj = {
+export const All = meta.story({
     render: () => <AllFormElements />,
-};
+});
 
-export const TextInputsStory: StoryObj = {
+export const TextInputsStory = meta.story({
     name: "Text Inputs",
     render: () => <TextInputs />,
-};
+});
 
-export const NumberAndRange: StoryObj = {
+export const NumberAndRange = meta.story({
     name: "Number & Range",
     render: () => <NumberRangeInputs />,
-};
+});
 
-export const DateAndTime: StoryObj = {
+export const DateAndTime = meta.story({
     name: "Date & Time",
     render: () => <DateTimeInputs />,
-};
+});
 
-export const ColorAndFile: StoryObj = {
+export const ColorAndFile = meta.story({
     name: "Color & File",
     render: () => <ColorFileInputs />,
-};
+});
 
-export const CheckboxesAndRadios: StoryObj = {
+export const CheckboxesAndRadios = meta.story({
     name: "Checkboxes & Radios",
     render: () => <CheckboxesRadios />,
-};
+});
 
-export const SelectDropdowns: StoryObj = {
+export const SelectDropdowns = meta.story({
     name: "Select Dropdowns",
     render: () => <Selects />,
-};
+});
 
-export const TextareasStory: StoryObj = {
+export const TextareasStory = meta.story({
     name: "Textareas",
     render: () => <Textareas />,
-};
+});
 
-export const ButtonsStory: StoryObj = {
+export const ButtonsStory = meta.story({
     name: "Buttons",
     render: () => <Buttons />,
-};
+});
 
-export const Other: StoryObj = {
+export const Other = meta.story({
     name: "Other Elements",
     render: () => <OtherElements />,
-};
+});

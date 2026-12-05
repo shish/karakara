@@ -1,10 +1,11 @@
-import type { Preview } from "storybook-react-rsbuild";
+import { definePreview } from "storybook-react-rsbuild";
 import "../src/static/forms.scss";
 import "../src/static/layout.scss";
 import "../src/static/vars.scss";
 import { withTestHarness } from "./decorators";
 
-const preview: Preview = {
+const preview = definePreview({
+    addons: [],
     parameters: {
         controls: {
             matchers: {
@@ -26,6 +27,6 @@ const preview: Preview = {
             return <Story />;
         },
     ],
-};
+});
 
 export default preview;

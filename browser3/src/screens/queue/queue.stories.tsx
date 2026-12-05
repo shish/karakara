@@ -1,9 +1,9 @@
 import { expect, within } from "storybook/test";
-import type { Meta, StoryObj } from "storybook-react-rsbuild";
 import { queue, settings } from "@/utils/test_data";
+import preview from "../../../.storybook/preview";
 import Queue from "./queue";
 
-const meta = {
+const meta = preview.meta({
     title: "Screens/Queue",
     component: Queue,
     parameters: {
@@ -11,12 +11,9 @@ const meta = {
         layout: "fullscreen",
     },
     tags: ["autodocs"],
-} satisfies Meta<typeof Queue>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const NoTracks: Story = {
+export const NoTracks = meta.story({
     parameters: {
         testProps: {
             room: {
@@ -29,9 +26,9 @@ export const NoTracks: Story = {
         await expect(canvas.getByText("Queue Empty")).toBeInTheDocument();
         await expect(canvas.queryByText("Coming Soon")).not.toBeInTheDocument();
     },
-};
+});
 
-export const NowPlayingNoTime: Story = {
+export const NowPlayingNoTime = meta.story({
     parameters: {
         testProps: {
             serverTime: { now: 1000 },
@@ -51,9 +48,9 @@ export const NowPlayingNoTime: Story = {
         await expect(counts.length).toBe(1); // "Now Playing" is the screen title
         await expect(canvas.queryByText("Coming Soon")).not.toBeInTheDocument();
     },
-};
+});
 
-export const NowPlayingInTheFuture: Story = {
+export const NowPlayingInTheFuture = meta.story({
     parameters: {
         testProps: {
             serverTime: { now: 1000 },
@@ -72,9 +69,9 @@ export const NowPlayingInTheFuture: Story = {
         await expect(canvas.getByText("In 2 mins")).toBeInTheDocument();
         await expect(canvas.queryByText("Coming Soon")).not.toBeInTheDocument();
     },
-};
+});
 
-export const NowPlayingNow: Story = {
+export const NowPlayingNow = meta.story({
     parameters: {
         testProps: {
             serverTime: { now: 1000 },
@@ -94,9 +91,9 @@ export const NowPlayingNow: Story = {
         await expect(canvas.getByText("Now")).toBeInTheDocument();
         await expect(canvas.queryByText("Coming Soon")).not.toBeInTheDocument();
     },
-};
+});
 
-export const ComingSoonDisabled: Story = {
+export const ComingSoonDisabled = meta.story({
     parameters: {
         testProps: {
             room: {
@@ -111,9 +108,9 @@ export const ComingSoonDisabled: Story = {
         const canvas = within(canvasElement);
         await expect(canvas.queryByText("Coming Soon")).not.toBeInTheDocument();
     },
-};
+});
 
-export const ComingLater: Story = {
+export const ComingLater = meta.story({
     parameters: {
         testProps: {},
     },
@@ -121,9 +118,9 @@ export const ComingLater: Story = {
         const canvas = within(canvasElement);
         await expect(canvas.getByText("Coming Later")).toBeInTheDocument();
     },
-};
+});
 
-export const MyEntriesWithEntries: Story = {
+export const MyEntriesWithEntries = meta.story({
     parameters: {
         testProps: {
             client: { performerName: "Alice" },
@@ -141,9 +138,9 @@ export const MyEntriesWithEntries: Story = {
         const canvas = within(canvasElement);
         await expect(canvas.getByText("My Entries")).toBeInTheDocument();
     },
-};
+});
 
-export const MyEntriesWithoutEntries: Story = {
+export const MyEntriesWithoutEntries = meta.story({
     parameters: {
         testProps: {
             client: { performerName: "Zazzy" },
@@ -153,4 +150,4 @@ export const MyEntriesWithoutEntries: Story = {
         const canvas = within(canvasElement);
         await expect(canvas.queryByText("My Entries")).not.toBeInTheDocument();
     },
-};
+});

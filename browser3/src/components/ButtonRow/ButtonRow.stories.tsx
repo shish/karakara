@@ -1,27 +1,24 @@
 import { faPlay } from "@fortawesome/free-solid-svg-icons";
 import { FAIcon } from "@shish2k/react-faicon";
-import type { Meta, StoryObj } from "storybook-react-rsbuild";
+import preview from "../../../.storybook/preview";
 import { ButtonRow } from "./ButtonRow";
 
-const meta = {
+const meta = preview.meta({
     title: "Components/ButtonRow",
     component: ButtonRow,
     parameters: {
         layout: "padded",
     },
     tags: ["autodocs"],
-} satisfies Meta<typeof ButtonRow>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const SingleButton: Story = {
+export const SingleButton = meta.story({
     args: {
         children: <button>Single Button</button>,
     },
-};
+});
 
-export const ManyButtons: Story = {
+export const ManyButtons = meta.story({
     args: {
         children: (
             <>
@@ -35,9 +32,9 @@ export const ManyButtons: Story = {
             </>
         ),
     },
-};
+});
 
-export const OneLongItem: Story = {
+export const OneLongItem = meta.story({
     args: {
         children: (
             <>
@@ -49,4 +46,4 @@ export const OneLongItem: Story = {
             </>
         ),
     },
-};
+});

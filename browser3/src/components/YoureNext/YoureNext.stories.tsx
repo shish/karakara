@@ -1,20 +1,17 @@
-import type { Meta, StoryObj } from "storybook-react-rsbuild";
 import { ClientContext } from "@/providers/client";
 import { ServerContext } from "@/providers/server";
 import type { QueueItem, Track } from "@/types";
+import preview from "../../../.storybook/preview";
 import { YoureNext } from "./YoureNext";
 
-const meta = {
+const meta = preview.meta({
     title: "Components/YoureNext",
     component: YoureNext,
     parameters: {
         layout: "padded",
     },
     tags: ["autodocs"],
-} satisfies Meta<typeof YoureNext>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const mockTracks: Record<string, Track> = {
     "track-1": {
@@ -80,7 +77,7 @@ const createQueueItem = (
     subtitle_variant: "default",
 });
 
-export const YourSongIsUpNow: Story = {
+export const YourSongIsUpNow = meta.story({
     args: {
         queue: [
             createQueueItem(1, "track-1", "Current User", "session-123"),
@@ -103,9 +100,9 @@ export const YourSongIsUpNow: Story = {
             );
         },
     ],
-};
+});
 
-export const YourSongIsUpNext: Story = {
+export const YourSongIsUpNext = meta.story({
     args: {
         queue: [
             createQueueItem(1, "track-2", "Another User", "session-456"),
@@ -127,9 +124,9 @@ export const YourSongIsUpNext: Story = {
             );
         },
     ],
-};
+});
 
-export const NoUserSongs: Story = {
+export const NoUserSongs = meta.story({
     args: {
         queue: [
             createQueueItem(1, "track-2", "Another User", "session-456"),
@@ -150,9 +147,9 @@ export const NoUserSongs: Story = {
             );
         },
     ],
-};
+});
 
-export const EmptyQueue: Story = {
+export const EmptyQueue = meta.story({
     args: {
         queue: [],
     },
@@ -170,9 +167,9 @@ export const EmptyQueue: Story = {
             );
         },
     ],
-};
+});
 
-export const MatchByPerformerName: Story = {
+export const MatchByPerformerName = meta.story({
     args: {
         queue: [
             createQueueItem(1, "track-2", "Another User", "session-456"),
@@ -194,4 +191,4 @@ export const MatchByPerformerName: Story = {
             );
         },
     ],
-};
+});

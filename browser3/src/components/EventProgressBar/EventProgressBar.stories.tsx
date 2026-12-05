@@ -1,20 +1,17 @@
 import { ServerTimeContext } from "@shish2k/react-use-servertime";
-import type { Meta, StoryObj } from "storybook-react-rsbuild";
 import { RoomContext } from "@/providers/room";
 import type { QueueItem } from "@/types";
+import preview from "../../../.storybook/preview";
 import { EventProgressBar } from "./EventProgressBar";
 
-const meta = {
+const meta = preview.meta({
     title: "Components/EventProgressBar",
     component: EventProgressBar,
     parameters: {
         layout: "padded",
     },
     tags: ["autodocs"],
-} satisfies Meta<typeof EventProgressBar>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const mockQueueItem: QueueItem = {
     id: 1,
@@ -32,7 +29,7 @@ const nowTime = new Date("2024-01-01T19:30:00Z").getTime() / 1000;
 const queueEndTime = nowTime + 3600; // 1 hour from now
 const endTime = new Date("2024-01-01T22:00:00Z").getTime() / 1000;
 
-export const Default: Story = {
+export const Default = meta.story({
     decorators: [
         (Story) => (
             <RoomContext
@@ -70,9 +67,9 @@ export const Default: Story = {
             </RoomContext>
         ),
     ],
-};
+});
 
-export const EventAlmostOver: Story = {
+export const EventAlmostOver = meta.story({
     decorators: [
         (Story) => (
             <RoomContext
@@ -110,9 +107,9 @@ export const EventAlmostOver: Story = {
             </RoomContext>
         ),
     ],
-};
+});
 
-export const EventJustStarted: Story = {
+export const EventJustStarted = meta.story({
     decorators: [
         (Story) => (
             <RoomContext
@@ -150,4 +147,4 @@ export const EventJustStarted: Story = {
             </RoomContext>
         ),
     ],
-};
+});

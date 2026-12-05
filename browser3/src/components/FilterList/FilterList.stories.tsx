@@ -1,18 +1,15 @@
-import type { Meta, StoryObj } from "storybook-react-rsbuild";
 import { useState } from "react";
+import preview from "../../../.storybook/preview";
 import { FilterList } from "./FilterList";
 
-const meta = {
+const meta = preview.meta({
     title: "Components/FilterList",
     component: FilterList,
     parameters: {
         layout: "padded",
     },
     tags: ["autodocs"],
-} satisfies Meta<typeof FilterList>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 function FilterListWrapper(props: any) {
     const [filters, setFilters] = useState<string[]>([]);
@@ -26,7 +23,13 @@ function FilterListWrapper(props: any) {
                 setExpanded={setExpanded}
             />
             {filters.length > 0 && (
-                <div style={{ marginTop: "1em", padding: "1em", backgroundColor: "#f5f5f5" }}>
+                <div
+                    style={{
+                        marginTop: "1em",
+                        padding: "1em",
+                        backgroundColor: "#f5f5f5",
+                    }}
+                >
                     <strong>Selected filters:</strong>
                     <ul>
                         {filters.map((filter) => (
@@ -39,18 +42,18 @@ function FilterListWrapper(props: any) {
     );
 }
 
-export const Default: Story = {
+export const Default = meta.story({
     render: (props) => <FilterListWrapper {...props} />,
     args: {
         heading: "Genre",
         filters: {
-            "Rock": 125,
-            "Pop": 98,
-            "Metal": 67,
-            "Jazz": 45,
-            "Classical": 32,
+            Rock: 125,
+            Pop: 98,
+            Metal: 67,
+            Jazz: 45,
+            Classical: 32,
         },
         setFilters: () => {},
         setExpanded: () => {},
     },
-};
+});

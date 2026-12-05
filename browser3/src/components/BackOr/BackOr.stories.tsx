@@ -1,20 +1,17 @@
-import type { Meta, StoryObj } from "storybook-react-rsbuild";
 import { PageContext } from "@/providers/page";
+import preview from "../../../.storybook/preview";
 import { BackOr } from "./BackOr";
 
-const meta = {
+const meta = preview.meta({
     title: "Components/BackOr",
     component: BackOr,
     parameters: {
         layout: "centered",
     },
     tags: ["autodocs"],
-} satisfies Meta<typeof BackOr>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const WithBack: Story = {
+export const WithBack = meta.story({
     args: {
         to: "/test-room",
     },
@@ -31,9 +28,9 @@ export const WithBack: Story = {
             </PageContext>
         ),
     ],
-};
+});
 
-export const WithoutBack: Story = {
+export const WithoutBack = meta.story({
     args: {
         to: "/test-room",
     },
@@ -50,4 +47,4 @@ export const WithoutBack: Story = {
             </PageContext>
         ),
     ],
-};
+});
