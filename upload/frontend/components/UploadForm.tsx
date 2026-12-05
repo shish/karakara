@@ -284,11 +284,26 @@ const ReleaseDateSection = () => (
 const ExplicitSection = () => (
     <section>
         <h3>Explicit</h3>
-        <p>(Consider both audio and video - would a normie parent be upset if you performed this to their child?)</p>
+        <p>
+            (Consider both audio and video - would a normie parent be upset if
+            you performed this to their child?)
+        </p>
         <ul className="check">
-            <li><label><input type="radio" name="explicit" value="yes" /> Yes</label></li>
-            <li><label><input type="radio" name="explicit" value="no" /> No</label></li>
-            <li><label><input type="radio" name="explicit" value="" /> Unsure</label></li>
+            <li>
+                <label>
+                    <input type="radio" name="explicit" value="yes" /> Yes
+                </label>
+            </li>
+            <li>
+                <label>
+                    <input type="radio" name="explicit" value="no" /> No
+                </label>
+            </li>
+            <li>
+                <label>
+                    <input type="radio" name="explicit" value="" /> Unsure
+                </label>
+            </li>
         </ul>
     </section>
 );
@@ -345,10 +360,10 @@ const SubtitlesSection = () => (
         <h3>Subtitles</h3>
         <ul>
             <li>
-                The end goal is to get a subtitle file with accurate
-                timings; if you have this, it'll save a lot of work :)
-                Personally I'm making these with Aegisub but anything which
-                outputs standard subtitle files should work.
+                The end goal is to get a subtitle file with accurate timings; if
+                you have this, it'll save a lot of work :) Personally I'm making
+                these with Aegisub but anything which outputs standard subtitle
+                files should work.
             </li>
             <li>
                 Don't do anything fancy - no formatting, no mid-line timings, no
@@ -363,7 +378,12 @@ const SubtitlesSection = () => (
                 extras
             </li>
         </ul>
-        <input type="file" id="textFiles" multiple accept=".srt, .lrc, .vtt, .ssa, .ass" />
+        <input
+            type="file"
+            id="textFiles"
+            multiple
+            accept=".srt, .lrc, .vtt, .ssa, .ass"
+        />
     </section>
 );
 
@@ -445,7 +465,7 @@ export const UploadForm = () => {
                 const el = form.querySelector(
                     `[name="${key}"]`,
                 ) as HTMLInputElement;
-                if (!el || el.type !== "file") {
+                if (el?.type !== "file") {
                     if (metadata[key]) {
                         metadata[key].push(value as string);
                     } else {

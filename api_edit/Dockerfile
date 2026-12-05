@@ -25,7 +25,7 @@ FROM code AS test
     ENV RUFF_CACHE_DIR=~/.cache/ruff_cache \
         MYPY_CACHE_DIR=~/.cache/mypy_cache
     RUN uv sync
-    RUN uv run pytest tests
+    RUN uv run pytest
     CMD ["uv", "run", "pytest", "tests_integration"]
 
 FROM code AS production

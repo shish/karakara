@@ -2,8 +2,7 @@
     grid-template:
         "header header header" min-content
         "  .    lyrics   .   " 1fr
-        "footer footer footer" min-content
-        / 1cqw 1fr 1cqw;
+        "footer footer footer" min-content / 1cqw 1fr 1cqw;
 
     text-align: center;
 
@@ -32,15 +31,15 @@
         background: var(--background);
         container: lyrics / size;
 
+        LI {
+            color: grey;
+            transition: color 2s ease;
+        }
         LI:first-child {
             margin-top: 50cqh;
         }
         LI:last-child {
             margin-bottom: 50cqh;
-        }
-        LI {
-            color: grey;
-            transition: color 2s ease;
         }
         LI.current {
             color: white;

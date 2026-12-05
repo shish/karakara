@@ -1,14 +1,13 @@
 import { faCircleXmark } from "@fortawesome/free-solid-svg-icons";
 import { FAIcon } from "@shish2k/react-faicon";
 import { useContext, useEffect, useRef } from "react";
-import { List } from "@/components";
+import { FilterList, GroupedFilterList, List } from "@/components";
 import { ClientContext } from "@/providers/client";
 import { ExploreContext } from "@/providers/explore";
 import { RoomContext } from "@/providers/room";
 import { ServerContext } from "@/providers/server";
 import { find_tracks } from "@/utils/track_finder";
 import { group_tracks } from "@/utils/track_grouper";
-import { FilterList, GroupedFilterList } from "@/components";
 import { Bookmarks } from "./Bookmarks";
 import styles from "./Explorer.module.scss";
 import { TrackItem } from "./TrackItem";
