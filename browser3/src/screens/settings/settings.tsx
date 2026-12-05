@@ -8,7 +8,7 @@ import Form from "@rjsf/core";
 import type { IconButtonProps, RJSFSchema } from "@rjsf/utils";
 import validator from "@rjsf/validator-ajv8";
 import { FAIcon } from "@shish2k/react-faicon";
-import { useCallback, useContext } from "react";
+import { useContext } from "react";
 
 import { BackOr, ButtonRow, Screen } from "@/components";
 import { useApi } from "@/hooks/api";
@@ -77,25 +77,22 @@ function RoomSettings(): React.ReactElement {
     const { settings: roomSettings } = useContext(RoomContext);
     const { request, loading } = useApi();
 
-    const saveSettings = useCallback(
-        (data: { formData?: Settings }) => {
-            if (!data.formData) return;
+    const saveSettings = (data: { formData?: Settings }) => {
+        if (!data.formData) return;
 
-            request({
-                notify: "Saving settings...",
-                notify_ok: "Settings saved!",
-                function: "settings",
-                options: {
-                    method: "PUT",
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                    body: JSON.stringify(data.formData),
+        request({
+            notify: "Saving settings...",
+            notify_ok: "Settings saved!",
+            function: "settings",
+            options: {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
                 },
-            });
-        },
-        [request],
-    );
+                body: JSON.stringify(data.formData),
+            },
+        });
+    };
 
     const buttons = (
         <ButtonRow>

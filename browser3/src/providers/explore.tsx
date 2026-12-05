@@ -1,6 +1,5 @@
-import { createContext, useMemo, useState } from "react";
+import { createContext, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useMemoObj } from "../hooks/memo";
 
 interface ExploreContextType {
     search: string;
@@ -21,14 +20,8 @@ export function ExploreProvider(props: any) {
     const [inSearch, setInSearch] = useState(false);
 
     const [searchParams, setSearchParams] = useSearchParams();
-    const search = useMemo(
-        () => searchParams.get("search") ?? "",
-        [searchParams],
-    );
-    const filters = useMemo(
-        () => searchParams.getAll("filters"),
-        [searchParams],
-    );
+    const search = searchParams.get("search") ?? "";
+    const filters = searchParams.getAll("filters");
 
     function setSearch(new_search: string | ((search: string) => string)) {
         const updatedSearch =
@@ -51,13 +44,13 @@ export function ExploreProvider(props: any) {
         setInSearch(false);
     }
 
-    const ctxVal = useMemoObj({
+    const ctxVal = {
         search,
         setSearch,
         filters,
         setFilters,
         expanded,
         setExpanded,
-    });
+    };
     return <ExploreContext value={ctxVal}>{props.children}</ExploreContext>;
 }

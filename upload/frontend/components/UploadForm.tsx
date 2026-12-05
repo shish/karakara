@@ -397,6 +397,15 @@ const LinksInfoSection = () => (
     </section>
 );
 
+function reportSubmitError(err: unknown) {
+    const errorMessage = err instanceof Error ? err.message : String(err);
+    alert(
+        "There was an error processing your submission: " +
+            errorMessage +
+            " - maybe refresh the page and try again? D:",
+    );
+}
+
 export const UploadForm = () => {
     const [hasFiles, setHasFiles] = useState(false);
     const [uploads, setUploads] = useState<UploadProgress[]>([]);
@@ -568,20 +577,16 @@ export const UploadForm = () => {
                 form.reset();
                 setHasFiles(false);
             } else {
-                throw new Error(finalizeData.error || "Unknown error");
+                reportSubmitError(finalizeData.error || "Unknown error");
             }
         } catch (err) {
-            const errorMessage =
-                err instanceof Error ? err.message : String(err);
-            alert(
-                "There was an error processing your submission: " +
-                    errorMessage +
-                    " - maybe refresh the page and try again? D:",
-            );
-        } finally {
-            setIsSubmitting(false);
-            setUploads([]);
+            reportSubmitError(err);
         }
+
+        // the compiler doesn't support `finally`; this is equivalent, as the
+        // catch above handles every error
+        setIsSubmitting(false);
+        setUploads([]);
     };
 
     return (

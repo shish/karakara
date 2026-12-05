@@ -1,7 +1,6 @@
-import { createContext, useCallback, useEffect, useState } from "react";
+import { createContext, useEffect, useState } from "react";
 import { useWakeLock } from "react-screen-wake-lock";
 import { useLocalStorage, useSessionStorage } from "usehooks-ts";
-import { useMemoObj } from "@/hooks/memo";
 import { canAutoplayWithSound } from "@/utils";
 
 export interface ClientContextType {
@@ -57,11 +56,11 @@ export function ClientProvider(props: any) {
             .catch(() => {});
     }, []);
 
-    const setNotification = useCallback((n: any) => {
+    const setNotification = (n: any) => {
         console.log(n);
-    }, []);
+    };
 
-    const ctxVal: ClientContextType = useMemoObj({
+    const ctxVal: ClientContextType = {
         roomPassword,
         setRoomPassword,
         showSettings,
@@ -74,6 +73,6 @@ export function ClientProvider(props: any) {
         wakeLock,
         underscan,
         setUnderscan,
-    });
+    };
     return <ClientContext value={ctxVal}>{props.children}</ClientContext>;
 }

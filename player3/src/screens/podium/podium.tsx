@@ -1,7 +1,7 @@
 import { faFaceFrown } from "@fortawesome/free-solid-svg-icons";
 import { FAIcon } from "@shish2k/react-faicon";
 import { ServerTimeContext } from "@shish2k/react-use-servertime";
-import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 
 import { useApi } from "@/hooks/api";
 import { RoomContext } from "@/providers/room";
@@ -154,11 +154,11 @@ function PodiumButton({
     const { request } = useApi();
     const [starting, setStarting] = useState(false);
 
-    const start = useCallback(() => {
+    const start = () => {
         setStarting(true);
         request({ function: "command/play" });
         setTimeout(() => setStarting(false), 2000);
-    }, [request]);
+    };
 
     // User has tapped the start button recently
     if (starting) {
