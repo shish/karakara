@@ -1,15 +1,17 @@
 .video {
     margin-top: 1rem;
     border: 1px solid var(--list-border);
-    aspect-ratio: 16/9;
+    aspect-ratio: 16 / 9;
     width: 100%;
     background: black;
 }
 
 /* subtitle wibbling */
+// biome-ignore lint/correctness/noUnknownTypeSelector: `v` is a WebVTT voice selector
 ::cue(v[voice="active"]) {
     color: yellow;
 }
+// biome-ignore lint/correctness/noUnknownTypeSelector: `v` is a WebVTT voice selector
 ::cue(v[voice="next"]) {
     color: white;
 }

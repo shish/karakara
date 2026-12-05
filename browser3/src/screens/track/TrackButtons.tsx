@@ -34,7 +34,8 @@ export function TrackButtons({
     setSubtitleVariant: (v: string) => void;
 }) {
     const { queue, isAdmin } = useContext(RoomContext);
-    const { performerName, setPerformerName, booth } = useContext(ClientContext);
+    const { performerName, setPerformerName, booth } =
+        useContext(ClientContext);
     const [action, setAction] = useState<TrackAction>(TrackAction.NONE);
     const { request, sessionId } = useApi();
 
@@ -136,9 +137,14 @@ export function TrackButtons({
                         Enqueue
                     </button>
                     <BookmarkButton trackId={track.id} />
-                    {isAdmin && !booth &&
-                        <a className="button" href={`/api/edit/?track_id=${track.id}`}>Edit</a>
-                    }
+                    {isAdmin && !booth && (
+                        <a
+                            className="button"
+                            href={`/api/edit/?track_id=${track.id}`}
+                        >
+                            Edit
+                        </a>
+                    )}
                 </ButtonRow>
             </>
         );
