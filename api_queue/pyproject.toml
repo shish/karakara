@@ -32,6 +32,7 @@ dev = [
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 addopts = ["--doctest-modules", "--ty", "--ruff", "--ruff-format"]
+asyncio_default_fixture_loop_scope = "session"
 filterwarnings = [
 	"ignore:The `schema` method is deprecated.*",
 	"ignore:Pydantic serializer warnings",

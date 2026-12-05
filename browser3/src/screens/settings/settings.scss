@@ -14,15 +14,6 @@
         margin-bottom: 3rem;
     }
 
-    .rjsf-array-item {
-        .control-label {
-            display: none;
-        }
-        & > DIV:first-child {
-            flex: 1 1 auto;
-        }
-    }
-
     .control-label,
     LEGEND {
         font-weight: bold;
@@ -40,5 +31,14 @@
     }
     .text-danger {
         color: var(--validation-error);
+    }
+
+    .rjsf-array-item {
+        .control-label {
+            display: none;
+        }
+        & > DIV:first-child {
+            flex: 1 1 auto;
+        }
     }
 }

@@ -7,8 +7,7 @@
         "   .     n3   video    .   " 1fr
         "   .     n4   video    .   " 1fr
         "   .     n5   n_more   .   " 1fr
-        "footer footer footer footer" min-content
-        / 1cqw 6fr 4fr 1cqw;
+        "footer footer footer footer" min-content / 1cqw 6fr 4fr 1cqw;
 
     /* main blocks */
     @keyframes slideright {
@@ -27,8 +26,7 @@
         display: grid;
         grid-template:
             "performer title" 2fr
-            "time      from " 1fr
-            / 1fr 2fr;
+            "time      from " 1fr / 1fr 2fr;
         animation-name: slideright;
         animation-duration: 1s;
         padding: 1cqh 1.5cqw;
@@ -170,7 +168,7 @@
     /* use the default layout, for display areas closer to 4:3 we override bits */
     /*---------------------------------------------------------------------------*/
 
-    @media (max-aspect-ratio: 16/11) {
+    @media (max-aspect-ratio: 16 / 11) {
         // FIXME: tweak grid sizes
     }
 }

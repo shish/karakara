@@ -1,7 +1,5 @@
 .theme-metalghosts .screen_video {
-    grid-template:
-        "video " 1fr
-        / 1fr;
+    grid-template: "video " 1fr / 1fr;
 
     background: black;
 
@@ -71,12 +69,11 @@
         animation-name: popleft;
     }
 
-    @media (max-aspect-ratio: 16/11) {
+    @media (max-aspect-ratio: 16 / 11) {
         grid-template:
             "header" min-content
             "video " 1fr
-            "footer" min-content
-            / 1fr;
+            "footer" min-content / 1fr;
         #pimpkk {
             top: 15vh;
         }

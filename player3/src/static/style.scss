@@ -74,9 +74,11 @@ SECTION.screen_podium {
         1px 1px 0 #000;
     font-size: 5cqh;
 }
+// biome-ignore lint/correctness/noUnknownTypeSelector: `v` is a WebVTT voice selector
 ::cue(v[voice="active"]) {
     color: yellow;
 }
+// biome-ignore lint/correctness/noUnknownTypeSelector: `v` is a WebVTT voice selector
 ::cue(v[voice="next"]) {
     color: white;
 }

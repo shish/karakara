@@ -2,14 +2,12 @@
     grid-template:
         "header" min-content
         "title " 1fr
-        "footer" min-content
-        / 1fr;
+        "footer" min-content / 1fr;
 
     H1 {
         grid-area: title;
         justify-self: center;
         align-self: center;
-        padding: var(--padding);
         border: var(--border);
         border-radius: var(--border-radius);
         background: var(--background);
