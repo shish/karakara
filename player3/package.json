@@ -9,7 +9,7 @@
         "format": "biome format --write .",
         "lint": "biome check .",
         "check": "biome check . && biome format . && npm run test-once",
-        "generate-types": "openapi-typescript ../openapi/components.yaml -o src/types.ts --root-types --root-types-no-schema-prefix",
+        "generate-types": "openapi-typesafe ../openapi/components.yaml -o src/types.ts --root-types --root-types-no-schema-prefix",
         "generate-schemas": "node ../openapi/extract-schemas.js",
         "test": "rstest watch",
         "test-once": "rstest"
@@ -42,7 +42,7 @@
         "@types/three": "^0.187.0",
         "js-yaml": "^5.4.2",
         "jsdom": "^31.0.1",
-        "openapi-typescript": "git+https://github.com/shish/openapi-typescript.git?subdirectory=packages/openapi-typescript#ts7",
+        "openapi-typesafe": "^1.0.0-rc.16",
         "timezone-mock": "^1.3.6",
         "typescript": "^7.0"
     }
