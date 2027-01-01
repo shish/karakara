@@ -48,7 +48,7 @@
         "cypress": "^16.4.0",
         "js-yaml": "^5.4.2",
         "jsdom": "^31.0.1",
-        "openapi-typesafe": "^1.0.0-rc.16",
+        "openapi-typesafe": "^1.0.0-rc.18",
         "storybook": "^11.0",
         "storybook-react-rsbuild": "^4.0",
         "typescript": "^7.0",
