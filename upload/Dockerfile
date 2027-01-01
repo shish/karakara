@@ -1,7 +1,7 @@
 FROM node:26 AS build-frontend
     COPY package.json package-lock.json rsbuild.config.ts tsconfig.json /app/
     WORKDIR /app
-    RUN npm install
+    RUN npm ci
     COPY . /app
     RUN npm run check
     RUN ./node_modules/.bin/rsbuild build --base /upload

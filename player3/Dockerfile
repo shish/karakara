@@ -4,7 +4,7 @@ RUN apt-get update && apt-get install -y util-linux git && rm -rf /var/lib/apt/l
 # Install dependencies
 COPY package.json package-lock.json /app/
 WORKDIR /app
-RUN npm install
+RUN npm ci
 
 # Build app
 COPY . /app
