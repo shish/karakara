@@ -1,4 +1,4 @@
-FROM rust:1.99 AS builder
+FROM rust:1.101 AS builder
 RUN rustup component add rustfmt clippy
 WORKDIR /app
 COPY Cargo.toml Cargo.lock* ./
