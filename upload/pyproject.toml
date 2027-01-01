@@ -17,6 +17,7 @@ dev = [
     "ruff",
     "pytest",
     "pytest-ty",
+    "pytest-cov",
     "pytest-ruff",
     "pytest-asyncio",
     "types-aiofiles",
@@ -29,7 +30,7 @@ backend = "backend.upload:main"
 
 [tool.pytest]
 asyncio_mode = "auto"
-addopts = ["--doctest-modules", "--ty", "--ruff", "--ruff-format"]
+addopts = ["--doctest-modules", "--cov", "--ty", "--ruff", "--ruff-format"]
 filterwarnings = [
 ]
 

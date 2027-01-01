@@ -1,12 +1,12 @@
 import logging
-from pathlib import Path
 from collections.abc import Sequence
+from pathlib import Path
 
 from tqdm.contrib.concurrent import thread_map
 
 from pm3.lib.track import Track
-from .scan import SCAN_IGNORE
 
+from .scan import SCAN_IGNORE
 
 log = logging.getLogger(__name__)
 

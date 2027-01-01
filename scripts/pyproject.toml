@@ -9,11 +9,19 @@ dependencies = [
     "requests",
     "tqdm",
     "ua_parser",
+    "bs4",
+    "dateparser",
 ]
 
 [dependency-groups]
 dev = [
     "ruff",
-    "mypy",
-    "pytest",
+    "ty",
+	"pytest",
+	"pytest-ty",
+	"pytest-ruff",
+	"pytest-cov",
 ]
+
+[tool.pytest]
+addopts = ["--doctest-modules", "--cov", "--ty", "--ruff", "--ruff-format"]

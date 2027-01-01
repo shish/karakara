@@ -44,7 +44,7 @@ class PM3Args(tap.Tap):
 
 
 @contextlib.contextmanager
-def _pickled_var(path: Path) -> Generator[dict[str, t.Any], None, None]:
+def _pickled_var(path: Path) -> Generator[dict[str, t.Any]]:
     """
     Load a variable from a file on startup,
     save the variable to file on shutdown

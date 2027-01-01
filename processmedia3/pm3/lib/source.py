@@ -46,13 +46,13 @@ class Source:
         return self.file.relative
 
     @staticmethod
-    def _cache(func: t.Callable[["Source"], T]) -> t.Callable[["Source"], T]:
+    def _cache(func: t.Callable[[Source], T]) -> t.Callable[[Source], T]:
         """
         if `self.cache[self.file.name self.file.mtime func.name]` is set,
         return that, else call func() and add the value to the cache
         """
 
-        def inner(self: "Source") -> T:
+        def inner(self: Source) -> T:
             # Normalise mtime to accuracy of 1min. This enables remote and local timestamps to match
             # Technically there is a possibility of an update that is missed, but it's pretty edge case for our usecase
             funcname = getattr(func, "__name__", repr(func))

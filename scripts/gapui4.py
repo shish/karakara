@@ -20,7 +20,7 @@ import tkinter as tk
 from datetime import timedelta
 from pathlib import Path
 from tkinter import messagebox, ttk
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any
 
 SRT_TIMESTAMP = re.compile(
     r"(\d\d):(\d\d):(\d\d),(\d\d\d) --> (\d\d):(\d\d):(\d\d),(\d\d\d)"
@@ -31,7 +31,7 @@ def parse_timestamp(h: str, m: str, s: str, ms: str) -> timedelta:
     return timedelta(hours=int(h), minutes=int(m), seconds=int(s), milliseconds=int(ms))
 
 
-def analyze_srt(path: Path, threshold: float = 10) -> List[Tuple[float, float]]:
+def analyze_srt(path: Path, threshold: float = 10) -> list[tuple[float, float]]:
     """Analyze an SRT file and return gaps larger than threshold seconds"""
     gaps = []
     with open(path, "r", encoding="utf-8", errors="ignore") as f:

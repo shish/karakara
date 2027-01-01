@@ -6,6 +6,7 @@ from io import BytesIO
 from os import stat_result
 from pathlib import Path
 from typing import Self, override
+
 import inotify.constants
 from inotify.adapters import InotifyTree
 
@@ -109,7 +110,7 @@ class LocalFolder(AbstractFolder):
                 yield LocalFile(path, root=self.root)
 
     @override
-    def watch(self, timeout: int | None) -> Generator[None, None, None]:
+    def watch(self, timeout: int | None) -> Generator[None]:
         # run once immediately
         yield
 

@@ -12,42 +12,37 @@ import typing as t
 family_to_browserslist = {
     "Chrome": "chrome",
     "Chrome Mobile": "and_chr",
-    "Chrome Mobile iOS": "ios_chr",   # ??
+    "Chrome Mobile iOS": "ios_chr",  # ??
     "Edge": "edge",
-    "Facebook": "facebook", # ??
+    "Facebook": "facebook",  # ??
     "Firefox": "firefox",
     "Firefox Mobile": "and_ff",
     "Mobile Safari": "ios_saf",
     "Phantom": "phantom",  # ??
     "Safari": "safari",
     "Samsung Internet": "samsung",
-    #and_qq
-    #and_uc
-    #android
-    #baidu
-    #bb
-    #ie
-    #ie_mob
-    #kaios
-    #op_mini
-    #op_mob
-    #opera
+    # and_qq
+    # and_uc
+    # android
+    # baidu
+    # bb
+    # ie
+    # ie_mob
+    # kaios
+    # op_mini
+    # op_mob
+    # opera
 }
 
 
 def boolean_flag(parser, name, default=None, help=None):
     group = parser.add_mutually_exclusive_group()
-    group.add_argument(
-        f"--{name}",
-        dest=name,
-        action="store_true",
-        help=help
-    )
+    group.add_argument(f"--{name}", dest=name, action="store_true", help=help)
     group.add_argument(
         f"--no-{name}",
         dest=name,
         action="store_false",
-        help=argparse.SUPPRESS  # suppress duplicate help text
+        help=argparse.SUPPRESS,  # suppress duplicate help text
     )
     parser.set_defaults(**{name: default})
 
@@ -57,11 +52,26 @@ def parse_args():
     p.add_argument("inputs", nargs="*", default=["/logs/analytics.json"])
     boolean_flag(p, "dev", help="Only show dev-mode (--no-dev to exclude dev mode)")
     boolean_flag(p, "admin", help="Only show admins (--no-admin to exclude admins)")
-    boolean_flag(p, "test", help="Only show 'test' room (--no-test to exclude 'test' room)")
+    boolean_flag(
+        p, "test", help="Only show 'test' room (--no-test to exclude 'test' room)"
+    )
     p.add_argument("--room", help="Only show stats for the given room")
-    p.add_argument("--date-from", help="Only show stats from this date (YYYY-MM-DD)", type=dateparser.parse)
-    p.add_argument("--date-to", help="Only show stats up to this date (YYYY-MM-DD)", type=dateparser.parse)
-    p.add_argument("--dedupe", default=False, action="store_true", help="Only count each session / IP address once")
+    p.add_argument(
+        "--date-from",
+        help="Only show stats from this date (YYYY-MM-DD)",
+        type=dateparser.parse,
+    )
+    p.add_argument(
+        "--date-to",
+        help="Only show stats up to this date (YYYY-MM-DD)",
+        type=dateparser.parse,
+    )
+    p.add_argument(
+        "--dedupe",
+        default=False,
+        action="store_true",
+        help="Only count each session / IP address once",
+    )
     return p.parse_args()
 
 
@@ -126,7 +136,7 @@ def main():
         for ver in sorted(vers.keys()):
             n = vers[ver]
             bl = family_to_browserslist.get(family, "_" + family)
-            print(f"{bl:15s} {ver:3s} : {n/total*100:5.2f}% ({n})")
+            print(f"{bl:15s} {ver:3s} : {n / total * 100:5.2f}% ({n})")
 
 
 if __name__ == "__main__":
