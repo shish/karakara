@@ -463,7 +463,7 @@ class SubtitleToJSON(Encoder):
 #######################################################################
 
 
-def all_subclasses(cls: t.Type[t.Any]) -> set[t.Type[Encoder]]:
+def all_subclasses(cls: type[t.Any]) -> set[type[Encoder]]:
     return set(cls.__subclasses__()).union(s for c in cls.__subclasses__() for s in all_subclasses(c))
 
 
@@ -494,8 +494,7 @@ def find_appropriate_encoder(
     for encoder in encoders_for_type[type]:
         if encoder.sources.issubset({s.type for s in sources}):
             return encoder, {s for s in sources if s.type in encoder.sources}
-    else:
-        return None
+    return None
 
 
 def select_best_image(paths: list[Path]) -> Path:

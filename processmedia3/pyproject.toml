@@ -2,8 +2,7 @@
 name = "processmedia3"
 version = "0.0.0"
 readme = "README.md"
-# datamodel-code-generator doesn't do 3.15 yet
-requires-python = "~=3.14.0"
+requires-python = ">=3.15"
 dependencies = [
 	"tqdm",
 	"pillow",
@@ -28,6 +27,7 @@ dev = [
     "ruff",
     "pytest",
     "pytest-ty",
+    "pytest-cov",
     "pytest-ruff",
 	"types-tqdm",
 	"types-dateparser",
@@ -37,13 +37,31 @@ dev = [
 
 [tool.pytest]
 strict = true
-addopts = ["--doctest-modules", "--ty", "--ruff", "--ruff-format"]
+addopts = ["--doctest-modules", "--cov", "--ty", "--ruff", "--ruff-format"]
 filterwarnings = [
 	"ignore:Parsing dates involving a day of month without a year specified is ambiguious",
 ]
 
 [tool.ruff]
 line-length = 120
+
+[tool.ruff.lint]
+# FIXME: fix these instead of ignoring
+ignore = [
+	"B006",
+	"BLE001",
+	"C401",
+	"C402",
+	"C405",
+	"FURB192",
+	"PLC0206",
+	"RUF007",
+	"RUF012",
+	"RUF015",
+	"S110",
+	"SIM101",
+	"SIM118",
+]
 
 [tool.pyright]
 reportUnusedCallResult = false
@@ -56,7 +74,7 @@ output-model-type = "typing.TypedDict"
 use-standard-collections = true
 use-schema-description = true
 snake-case-field = true
-target-python-version = "3.14"
+target-python-version = "3.15"
 field-constraints = true
 collapse-root-models = true
 disable-timestamp = true

@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-## -*- coding: utf-8 -*-
 import difflib
 import json
 import logging
@@ -54,16 +53,16 @@ class SubTime(timedelta):
     def __sub__(self, other: timedelta, /) -> SubTime:
         return SubTime(seconds=super().__sub__(other).total_seconds())
 
-    def __mul__(self, other: int | float, /) -> SubTime:
+    def __mul__(self, other: float, /) -> SubTime:
         return SubTime(seconds=super().__mul__(other).total_seconds())
 
     @t.overload
     def __truediv__(self, value: timedelta, /) -> float: ...
 
     @t.overload
-    def __truediv__(self, value: int | float, /) -> SubTime: ...
+    def __truediv__(self, value: float, /) -> SubTime: ...
 
-    def __truediv__(self, value: timedelta | int | float, /) -> SubTime | float:
+    def __truediv__(self, value: timedelta | float, /) -> SubTime | float:
         result = super().__truediv__(value)
         if isinstance(result, float) or isinstance(result, int):
             return result
@@ -79,11 +78,9 @@ class SubTime(timedelta):
         >>> SubTime(hours=1, minutes=2, seconds=3, microseconds=50000).srt
         '01:02:03,050'
         """
-        return "{:02d}:{:02d}:{:06.03f}".format(
-            self.seconds // 60 // 60,
-            (self.seconds % (60 * 60)) // 60,
-            self.seconds % 60 + self.microseconds / 1000000,
-        ).replace(".", ",")
+        return f"{self.seconds // 60 // 60:02d}:{(self.seconds % (60 * 60)) // 60:02d}:{self.seconds % 60 + self.microseconds / 1000000:06.03f}".replace(
+            ".", ","
+        )
 
     @property
     def ssa(self) -> str:
@@ -95,11 +92,7 @@ class SubTime(timedelta):
         >>> SubTime(hours=1, minutes=2, seconds=3, microseconds=50000).ssa
         '1:02:03.05'
         """
-        return "{}:{:02d}:{:05.02f}".format(
-            self.seconds // 60 // 60,
-            (self.seconds % (60 * 60)) // 60,
-            self.seconds % 60 + self.microseconds / 1000000,
-        )
+        return f"{self.seconds // 60 // 60}:{(self.seconds % (60 * 60)) // 60:02d}:{self.seconds % 60 + self.microseconds / 1000000:05.02f}"
 
     @property
     def vtt(self) -> str:
@@ -111,11 +104,7 @@ class SubTime(timedelta):
         >>> SubTime(hours=1, minutes=2, seconds=3, microseconds=50000).vtt
         '01:02:03.050'
         """
-        return "{:02d}:{:02d}:{:06.03f}".format(
-            self.seconds // 60 // 60,
-            (self.seconds % (60 * 60)) // 60,
-            self.seconds % 60 + self.microseconds / 1000000,
-        )
+        return f"{self.seconds // 60 // 60:02d}:{(self.seconds % (60 * 60)) // 60:02d}:{self.seconds % 60 + self.microseconds / 1000000:06.03f}"
 
 
 class Subtitle(t.NamedTuple):
@@ -126,7 +115,7 @@ class Subtitle(t.NamedTuple):
     top: bool = False
 
     @staticmethod
-    def _mk(idx: int, start: float, end: float, text: str, top: bool = False) -> "Subtitle":
+    def _mk(idx: int, start: float, end: float, text: str, top: bool = False) -> Subtitle:
         return Subtitle(idx=idx, start=SubTime(seconds=start), end=SubTime(seconds=end), text=text, top=top)
 
     def __str__(self) -> str:
@@ -361,7 +350,7 @@ class SubFilters:
         for line in lines:
             gap = line.start - last_end
             if gap > big_gap:
-                for n in range(0, parts):
+                for n in range(parts):
                     g1 = "&nbsp;" * n
                     g2 = "&nbsp;" * (parts - n - 1)
                     new_lines.append(
@@ -724,12 +713,7 @@ class SubFile:
 
         for subtitle, subtitle_next in zip_longest(self.subtitles, self.subtitles[1:]):
             text = (
-                "{}{}{}{}".format(
-                    subtitle.text,
-                    SubFile.SSA_NEWLINE,
-                    SubFile.SSA_NEXT_COLOR,
-                    subtitle_next.text,
-                )
+                f"{subtitle.text}{SubFile.SSA_NEWLINE}{SubFile.SSA_NEXT_COLOR}{subtitle_next.text}"
                 if subtitle_next
                 else subtitle.text
             ).replace("\n", SubFile.SSA_NEWLINE)

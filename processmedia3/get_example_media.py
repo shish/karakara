@@ -1,7 +1,7 @@
+import pathlib
 import re
 import urllib.request
 from urllib.parse import unquote_plus
-import pathlib
 
 URL = "https://calaldees.dreamhosters.com/karakara_media/"
 RE_LINKS = re.compile(r'a.+?href="(.*?\.\w{3,4})"')

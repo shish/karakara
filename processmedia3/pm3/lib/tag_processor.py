@@ -1,6 +1,6 @@
-from itertools import pairwise
-from io import StringIO
 import csv
+from io import StringIO
+from itertools import pairwise
 
 
 def parse_tags(data: str) -> dict[str, list[str]]:

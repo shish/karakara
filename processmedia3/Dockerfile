@@ -1,4 +1,4 @@
-FROM python:3.14-alpine AS base
+FROM python:3.15-alpine AS base
     COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /bin/
     COPY --from=mwader/static-ffmpeg:7.1.1 /ffmpeg /ffprobe /usr/local/bin/
     ENV TZ=Etc/UTC

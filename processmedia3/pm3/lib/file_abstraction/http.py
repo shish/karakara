@@ -1,5 +1,8 @@
 import gzip
+import json
 import logging
+import re
+import urllib.request  # TODO: use http2 client. (http1 involves LOTS of https handshaking)
 from collections.abc import Generator, Iterable, Mapping
 from datetime import datetime
 from functools import cached_property
@@ -7,13 +10,11 @@ from io import BytesIO
 from pathlib import Path
 from time import sleep
 from typing import NamedTuple, Self, TypedDict, cast, override
-import dateparser
-import json
-import re
-import urllib.request  # TODO: use http2 client. (http1 involves LOTS of https handshaking)
 from urllib.parse import unquote, urlparse
 
-from .abstract import AbstractFile, AbstractFolder, AbstractFileException
+import dateparser
+
+from .abstract import AbstractFile, AbstractFileException, AbstractFolder
 
 log = logging.getLogger()
 
@@ -160,7 +161,7 @@ class HttpFile(AbstractFile):
             return body
         HEAD_END = b"\r\n\r\n"
         bytes_io = BytesIO()
-        parts: Iterable[bytes] = body.split(f"\r\n--{multipart_boundary.group(1)}".encode("utf8"))
+        parts: Iterable[bytes] = body.split(f"\r\n--{multipart_boundary.group(1)}".encode())
         parts = filter(lambda data: len(data) > self.block_size, parts)
         for part in parts:
             i = part.index(HEAD_END) + len(HEAD_END)
@@ -292,7 +293,7 @@ class HttpFolder(AbstractFolder):
                 )
 
     @override
-    def watch(self, timeout: int | None) -> Generator[None, None, None]:
+    def watch(self, timeout: int | None) -> Generator[None]:
         # run once immediately
         yield
 

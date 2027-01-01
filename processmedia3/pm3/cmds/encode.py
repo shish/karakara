@@ -6,7 +6,6 @@ from tqdm.contrib.concurrent import thread_map
 from pm3.lib.target import Target
 from pm3.lib.track import Track
 
-
 log = logging.getLogger(__name__)
 
 

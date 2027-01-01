@@ -7,10 +7,7 @@ from pathlib import Path
 
 from tqdm import tqdm
 
-import pm3.cmds.cleanup as cleanup
-import pm3.cmds.encode as encode
-import pm3.cmds.export as export
-import pm3.cmds.scan as scan
+from pm3.cmds import cleanup, encode, export, scan
 from pm3.lib.encoders import TargetType
 from pm3.lib.file_abstraction import AbstractFolder
 from pm3.lib.source import SourceType

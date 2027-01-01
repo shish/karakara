@@ -4,7 +4,7 @@ version = "0.0.0"
 # https://docs.astral.sh/uv/concepts/projects/sync/#upgrading-locked-package-versions
 # Update `uv.lock` with the following commands
 #   `uv lock --upgrade` or `uv lock --upgrade-package <package>`
-requires-python = ">= 3.15"
+requires-python = ">=3.15"
 dependencies = [
     "litestar[standard]",
     "annotated-types",
@@ -16,6 +16,7 @@ dev = [
     "ruff",
     "pytest",
     "pytest-ty",
+    "pytest-cov",
     "pytest-ruff",
     "pytest-asyncio",
 ]
@@ -24,7 +25,7 @@ dev = [
 exclude = [".venv"]
 
 [tool.pytest]
-addopts = ["--doctest-modules", "--ty", "--ruff", "--ruff-format"]
+addopts = ["--doctest-modules", "--cov", "--ty", "--ruff", "--ruff-format"]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 pythonpath = ["."]
