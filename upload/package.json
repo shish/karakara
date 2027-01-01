@@ -13,16 +13,16 @@
     "dependencies": {
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
-        "react-router-dom": "^7.18.7",
+        "react-router-dom": "^7.18.8",
         "tus-js-client": "^4.3.1",
         "usehooks-ts": "^3.1.1"
     },
     "devDependencies": {
-        "@biomejs/biome": "^2.6.9",
-        "@rsbuild/core": "^2.3.5",
+        "@biomejs/biome": "^2.6.12",
+        "@rsbuild/core": "^2.3.10",
         "@rsbuild/plugin-react": "^2.1.1",
-        "@types/react": "^19.3.3",
+        "@types/react": "^19.3.4",
         "@types/react-dom": "^19.3.0",
-        "typescript": "^7.0"
+        "typescript": "^7.1"
     }
 }
