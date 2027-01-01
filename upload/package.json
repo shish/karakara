@@ -8,7 +8,9 @@
         "build": "tsc -b && rsbuild build",
         "format": "biome format --write .",
         "lint": "biome lint .",
-        "check": "biome check . && npm run build"
+        "check": "biome ci . && npm run test && npm run typecheck && npm run build",
+        "test": "rstest run",
+        "typecheck": "tsc --noEmit"
     },
     "dependencies": {
         "react": "^19.3.1",
@@ -21,6 +23,7 @@
         "@biomejs/biome": "^2.6.9",
         "@rsbuild/core": "^2.3.5",
         "@rsbuild/plugin-react": "^2.1.1",
+        "@rstest/core": "^1.0.2",
         "@types/react": "^19.3.3",
         "@types/react-dom": "^19.3.0",
         "typescript": "^7.0"
